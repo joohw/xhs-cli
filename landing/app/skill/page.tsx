@@ -28,7 +28,7 @@ export default async function SkillPage() {
   if (!skill.trim()) throw new Error(`${skillUrl} 为空`)
 
   return (
-    <div className="home">
+    <div className="site-frame home">
       <Navbar />
       <main>
         <section className="site-inner skill">

@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation'
 import Footer from '@/components/Footer'
 import Navbar from '@/components/Navbar'
 import StructuredData from '@/components/StructuredData'
-import { blogBySlug, buildBlogPostingJsonLd, getAllBlogPosts, getBlogPost } from '@/lib/blog'
+import { buildBlogPostingJsonLd, getBlogPost } from '@/lib/blog'
+import { BLOG_POSTS, blogPathname } from '@/lib/blog-data'
 import { renderMarkdown } from '@/lib/markdown'
 import { AUTHOR_NAME, AUTHOR_URL, SITE_URL, SOCIAL_IMAGE_URL } from '@/lib/site'
 
@@ -15,7 +16,7 @@ type PageProps = {
 export const dynamicParams = false
 
 export function generateStaticParams() {
-  return getAllBlogPosts().map((post) => ({ slug: post.slug }))
+  return BLOG_POSTS.map(({ slug }) => ({ slug }))
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -23,16 +24,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const post = getBlogPost(slug)
   if (!post) return {}
 
-  const url = `${SITE_URL}/blog/${post.slug}`
+  const url = SITE_URL + blogPathname(post.slug)
 
   return {
     title: post.title,
+    keywords: post.keywords,
     description: post.description || undefined,
     alternates: {
       canonical: url,
     },
     openGraph: {
       type: 'article',
+      section: post.topic,
+      tags: post.keywords,
       url,
       title: post.title,
       description: post.description || undefined,
@@ -61,42 +65,30 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function BlogPostPage({ params }: PageProps) {
   const { slug } = await params
-  if (!blogBySlug(slug)) notFound()
-
   const post = getBlogPost(slug)
   if (!post) notFound()
 
   const html = await renderMarkdown(post.body)
-  const jsonLd = buildBlogPostingJsonLd(slug)
+  const jsonLd = buildBlogPostingJsonLd(post)
 
   return (
-    <div className="bg-[var(--bg)] min-h-screen">
+    <div className="site-frame">
       <StructuredData data={jsonLd} />
       <Navbar />
-      <main className="px-6 pt-28 pb-16">
-        <div className="max-w-6xl mx-auto">
-        <Link href="/blog" className="text-sm text-[var(--muted)] hover:text-[var(--ink)] transition-colors">
-          ← 返回博客
-        </Link>
-        <article className="mt-6">
-          <header className="mb-8 max-w-none">
-            <h1 className="text-3xl font-bold text-[var(--ink)] mb-3">{post.title}</h1>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[var(--muted)] text-sm">
-              <a href={AUTHOR_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--ink)]">
-                作者：{AUTHOR_NAME}
-              </a>
-              {post.date ? <time dateTime={post.date}>发布于 {post.date}</time> : null}
-              {post.updated && post.updated !== post.date ? (
-                <time dateTime={post.updated}>更新于 {post.updated}</time>
-              ) : null}
+      <main className="site-inner article-shell">
+        <article>
+          <header>
+            <Link href="/blog">← 博客</Link>
+            <h1>{post.title}</h1>
+            <div className="byline">
+              <a href={AUTHOR_URL} target="_blank" rel="noopener noreferrer">{AUTHOR_NAME}</a>
+              <time dateTime={post.date}>{post.date}</time>
+              {post.updated !== post.date && <time dateTime={post.updated}>更新于 {post.updated}</time>}
             </div>
-            {post.description ? (
-              <p className="mt-4 text-base leading-relaxed text-[var(--muted)]">{post.description}</p>
-            ) : null}
           </header>
-          <div className="guide-copy blog-prose" dangerouslySetInnerHTML={{ __html: html }} />
+          <div className="blog-prose" dangerouslySetInnerHTML={{ __html: html }} />
+          <Link className="article-return" href="/blog">← 查看全部文章</Link>
         </article>
-        </div>
       </main>
       <Footer />
     </div>

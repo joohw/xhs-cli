@@ -10,6 +10,7 @@ import {
 import '@fontsource-variable/outfit'
 import './globals.css'
 import './home.css'
+import './blog.css'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -18,16 +19,7 @@ export const metadata: Metadata = {
     template: '%s | xhs-cli',
   },
   description: SITE_DESCRIPTION,
-  keywords: [
-    '小红书运营',
-    '小红书创作者工具',
-    '小红书运营工具',
-    '小红书数据分析',
-    '小红书多账号管理',
-    'xhs-cli',
-    '小红书命令行工具',
-    '开源运营工具',
-  ],
+  keywords: ['xhs-cli', '小红书命令行工具'],
   authors: [{ name: AUTHOR_NAME, url: AUTHOR_URL }],
   creator: AUTHOR_NAME,
   publisher: SITE_NAME,
@@ -36,17 +28,8 @@ export const metadata: Metadata = {
     follow: true,
     googleBot: { index: true, follow: true },
   },
-  openGraph: {
-    type: 'website',
-    siteName: SITE_NAME,
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-    locale: 'zh_CN',
-  },
   twitter: {
     card: 'summary_large_image',
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
     creator: '@joohw',
   },
 }

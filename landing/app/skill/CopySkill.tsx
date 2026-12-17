@@ -31,7 +31,7 @@ export default function CopySkill({ skill }: { skill: string }) {
       </button>
       <div role="status" className="pointer-events-none fixed inset-x-4 bottom-8 z-50 flex justify-center">
         {notice && (
-          <div className="rounded-xl border bg-white px-5 py-3 text-sm shadow-lg"
+          <div className="rounded-xl border bg-[var(--surface)] px-5 py-3 text-sm shadow-lg"
             style={{ borderColor: notice.error ? 'var(--red)' : 'var(--line)' }}>
             {notice.message}
           </div>

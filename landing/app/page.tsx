@@ -1,4 +1,7 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
+import PostList from '@/components/PostList'
+import { getAllBlogPosts } from '@/lib/blog'
 import Navbar from '@/components/Navbar'
 import Hero from '@/components/Hero'
 import Footer from '@/components/Footer'
@@ -9,17 +12,25 @@ import {
   GITHUB_URL,
   RELEASE_URL,
   SITE_DESCRIPTION,
+  SITE_KEYWORDS,
   SITE_NAME,
+  SITE_TITLE,
   SITE_URL,
   SOCIAL_IMAGE_URL,
 } from '@/lib/site'
 
 export const metadata: Metadata = {
+  keywords: SITE_KEYWORDS,
   alternates: {
     canonical: SITE_URL,
   },
   openGraph: {
+    type: 'website',
+    siteName: SITE_NAME,
+    locale: 'zh_CN',
     url: SITE_URL,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
 }
 
@@ -32,6 +43,7 @@ const homeJsonLd = {
       url: SITE_URL,
       name: SITE_NAME,
       description: SITE_DESCRIPTION,
+      keywords: SITE_KEYWORDS,
       inLanguage: 'zh-CN',
     },
     {
@@ -62,15 +74,20 @@ const homeJsonLd = {
 }
 
 export default function Home() {
+  const latest = getAllBlogPosts().slice(0, 3)
   return (
-    <div className="home">
+    <div className="site-frame home">
       <StructuredData data={homeJsonLd} />
       <Navbar />
-
       <main>
         <Hero />
-
-
+        <section className="site-inner latest" aria-labelledby="latest-title">
+          <div className="latest-heading">
+            <h2 id="latest-title">最新文章</h2>
+            <Link href="/blog">查看全部 →</Link>
+          </div>
+          <PostList posts={latest} />
+        </section>
       </main>
       <Footer />
     </div>

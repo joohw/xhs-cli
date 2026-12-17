@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>小红书账号</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <main>
+    <section id="current" aria-label="当前账号"></section>
+    <button id="add" class="primary">＋ 添加账号</button>
+    <form hidden>
+      <label for="name">账号备注</label>
+      <input id="name" required maxlength="48" autocomplete="off" placeholder="例如，品牌主号">
+      <div class="actions">
+        <button type="button" id="cancel">取消</button>
+        <button class="primary">添加并切换</button>
+      </div>
+    </form>
+    <p role="status" id="status"></p>
+    <h2>切换账号</h2>
+    <ul id="accounts"></ul>
+    <p id="empty" hidden>添加另一个账号后，可在这里切换。</p>
+  </main>
+  <script type="module" src="panel.js"></script>
+</body>
+</html>

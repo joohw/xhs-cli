@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { BLOG_POSTS, getAllBlogPosts } from '@/lib/blog'
+import { getAllBlogPosts } from '@/lib/blog'
 import { SITE_URL } from '@/lib/site'
 
 export const dynamic = 'force-static'
@@ -33,7 +33,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${SITE_URL}/blog/${post.slug}`,
       lastModified: post.lastModified,
       changeFrequency: 'monthly',
-      priority: BLOG_POSTS.find((item) => item.slug === post.slug)?.priority ?? 0.8,
+      priority: post.priority,
     })
   }
 

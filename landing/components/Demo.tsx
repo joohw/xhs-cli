@@ -17,6 +17,6 @@ export default function Demo() {
   return <section id="commands" className="manual site-inner"><h2>六个页面操作</h2>
     <div className="command-grid"><div className="command-list" aria-label="选择命令示例">
       {commands.map(([name, label], i) => <button key={name} type="button" aria-pressed={i === active} onClick={() => setActive(i)}><code>{name}</code><span>{label}</span></button>)}
-    </div><div className="command-detail" aria-live="polite"><h3>{item[1]}</h3><code>$ {item[2]}</code><p>{item[3]}</p></div></div>
+    </div><div key={item[0]} className="command-detail" aria-live="polite"><h3>{item[1]}</h3><code>$ {item[2]}</code><p>{item[3]}</p></div></div>
   </section>
 }

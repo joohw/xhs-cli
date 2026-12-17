@@ -1,3 +1,4 @@
+import Reveal from '@/components/Reveal'
 import Downloads from "@/components/Downloads"
 import type { Metadata } from 'next'
 import Navbar from '@/components/Navbar'
@@ -68,6 +69,7 @@ export default function Home() {
     <div className="home">
       <StructuredData data={homeJsonLd} />
       <Navbar />
+      <Reveal />
       <main>
         <Hero />
         <Demo />

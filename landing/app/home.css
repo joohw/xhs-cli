@@ -70,16 +70,25 @@ body:has(.guide-shell),body:has(.guide-shell) .blog-prose {background:var(--bg);
 .guide-copy.blog-prose a {color:var(--red)}
 .guide-copy.blog-prose :is(code,pre) {background:#f2e9e3;color:var(--ink);border-color:var(--line)}
 
-.book-scene {width:100%;aspect-ratio:1.13;position:relative;container-type:inline-size;isolation:isolate}
-.book {position:absolute;inset:5% 18% 9% 18%;transform:perspective(920px) rotateX(23deg) rotateY(-24deg) rotateZ(17deg);transform-style:preserve-3d}
-.book-shadow {position:absolute;inset:26% 12% 7% 24%;background:#53252c4a;filter:blur(18px);transform:rotate(20deg);border-radius:18%}
-.book-pages,.book-cover {position:absolute;inset:0;border-radius:3% 8% 8% 3%}
-.book-pages {transform:translate(3%,4%);background:repeating-linear-gradient(170deg,#e9dfd0 0 2px,#cdbdae 3px,#f1e9d9 4px);box-shadow:2px 4px #8c263a,3px 6px #752033}
-.book-cover {overflow:hidden;border:1px solid #c84a61;background:linear-gradient(90deg,#811c32 0%,#b22d49 3%,#8c2037 7%,#bc3550 9%,#b02c48 55%,#972239);box-shadow:inset -2px -2px 4px #64122a77,inset 1px 1px 2px #ffb2b5}
-.book-cover::before {content:"";position:absolute;inset:0;opacity:.23;background-image:repeating-linear-gradient(32deg,transparent 0 2px,#f3b7b230 2px 3px),repeating-linear-gradient(111deg,transparent 0 2px,#4e122a44 2px 3px)}
-.book-mark {position:absolute;left:18%;top:25%;font:700 19cqw/.82 "Outfit Variable",sans-serif;letter-spacing:-.09em;color:#f5d9bb;text-shadow:0 1px #5c142c}
-.book-mark span {display:block;font-size:.53em;letter-spacing:-.06em;margin-top:.15em}
-.book-ribbon {position:absolute;bottom:-12%;right:21%;width:10%;height:19%;background:#711a33;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
-@keyframes book-appear {from{opacity:0;transform:perspective(920px) translateY(16px) rotateX(30deg) rotateY(-34deg) rotateZ(11deg)}}
-@media(prefers-reduced-motion:no-preference){.book{animation:book-appear .85s var(--ease) backwards}.book-shadow{animation:rise .85s var(--ease) backwards}}
-@media(max-width:760px){.book-scene{width:min(75%,300px);margin:12px auto 0}.cover h1{font-size:clamp(35px,8.6vw,54px)}.cover{padding-inline:5%}}
+.book-scene {
+  justify-self: center;
+  width: 88%;
+  height: auto;
+  filter: drop-shadow(5px 10px 6px #56223322) drop-shadow(10px 22px 18px #47201f20);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .book-scene {
+    animation: rise 760ms var(--ease) 150ms backwards;
+  }
+}
+
+@media (max-width: 760px) {
+  .book-scene {
+    width: min(75%, 300px);
+    margin-top: 12px;
+  }
+
+  .cover h1 { font-size: clamp(35px, 8.6vw, 54px); }
+  .cover { padding-inline: 5%; }
+}

@@ -70,19 +70,19 @@ export default async function BlogPostPage({ params }: PageProps) {
   const jsonLd = buildBlogPostingJsonLd(slug)
 
   return (
-    <div className="bg-slate-950 min-h-screen">
+    <div className="bg-[var(--bg)] min-h-screen">
       <StructuredData data={jsonLd} />
       <Navbar />
       <main className="px-6 pt-28 pb-16">
         <div className="max-w-6xl mx-auto">
-        <Link href="/blog" className="text-sm text-slate-400 hover:text-white transition-colors">
+        <Link href="/blog" className="text-sm text-[var(--muted)] hover:text-[var(--ink)] transition-colors">
           ← 返回博客
         </Link>
         <article className="mt-6">
           <header className="mb-8 max-w-none">
-            <h1 className="text-3xl font-bold text-white mb-3">{post.title}</h1>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-300 text-sm">
-              <a href={AUTHOR_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+            <h1 className="text-3xl font-bold text-[var(--ink)] mb-3">{post.title}</h1>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[var(--muted)] text-sm">
+              <a href={AUTHOR_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--ink)]">
                 作者：{AUTHOR_NAME}
               </a>
               {post.date ? <time dateTime={post.date}>发布于 {post.date}</time> : null}
@@ -91,10 +91,10 @@ export default async function BlogPostPage({ params }: PageProps) {
               ) : null}
             </div>
             {post.description ? (
-              <p className="mt-4 text-base leading-relaxed text-slate-400">{post.description}</p>
+              <p className="mt-4 text-base leading-relaxed text-[var(--muted)]">{post.description}</p>
             ) : null}
           </header>
-          <div className="blog-prose" dangerouslySetInnerHTML={{ __html: html }} />
+          <div className="guide-copy blog-prose" dangerouslySetInnerHTML={{ __html: html }} />
         </article>
         </div>
       </main>

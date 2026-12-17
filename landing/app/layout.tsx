@@ -7,7 +7,9 @@ import {
   SITE_TITLE,
   SITE_URL,
 } from '@/lib/site'
+import '@fontsource-variable/outfit'
 import './globals.css'
+import './home.css'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -46,10 +48,6 @@ export const metadata: Metadata = {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     creator: '@joohw',
-  },
-  icons: {
-    icon: '/icon.svg',
-    shortcut: '/icon.svg',
   },
 }
 

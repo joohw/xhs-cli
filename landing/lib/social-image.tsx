@@ -38,15 +38,15 @@ export function createSocialImage(): ImageResponse {
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           <div style={{ display: 'flex', fontSize: 70, fontWeight: 700, letterSpacing: -3 }}>
-            Xiaohongshu creator CLI
+            Read the page. Use the terminal.
           </div>
           <div style={{ display: 'flex', color: '#94a3b8', fontSize: 31 }}>
-            Accounts · Metrics · Notes · Human-reviewed posting
+            snapshot / open / click / drag / fill / press / scroll
           </div>
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', color: '#64748b', fontSize: 23 }}>
-          <span>Open source · Node.js 20+</span>
+          <span>Windows · macOS</span>
           <span>xhs-cli.com</span>
         </div>
       </div>

@@ -1,9 +1,6 @@
 name: Retire npm distribution
 on:
   workflow_dispatch:
-  push:
-    branches: [codex/retire-xhs-npm]
-    paths: ['.github/workflows/deprecate-npm.yml']
 
 permissions:
   contents: read

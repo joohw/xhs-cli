@@ -1,6 +1,6 @@
 {
   "name": "xhs-cli",
-  "version": "1.4.2",
+  "version": "2.0.0",
   "description": "小红书当前页面操作与多账号会话",
   "type": "module",
   "main": "dist/cli/index.js",

@@ -1,5 +1,6 @@
 name: Publish extension
 on:
+  workflow_dispatch:
   push:
     tags: ['extension-v*']
 permissions:
@@ -9,6 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   extension:
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,11 +19,21 @@ jobs:
           node-version: 24
       - run: for file in client/extension/*.js; do node --check "$file"; done
       - run: node --test client/update.test.mjs
-      - run: node client/update.mjs pack extension-bundle.json
+      - name: Verify extension release source
+        run: |
+          tag="extension-v$(node -p "require('./client/extension/manifest.json').version")"
+          [[ "$tag" =~ ^extension-v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            git fetch --no-tags --depth=1 origin "refs/tags/$tag"
+            git diff --exit-code FETCH_HEAD HEAD -- client/extension
+          else
+            [[ "$GITHUB_REF_NAME" == "$tag" ]]
+          fi
+          echo "EXTENSION_TAG=$tag" >> "$GITHUB_ENV"
+      - run: GITHUB_REF_NAME="$EXTENSION_TAG" node client/update.mjs pack extension-bundle.json
         env:
           EXTENSION_SIGNING_KEY: ${{ secrets.EXTENSION_SIGNING_KEY }}
-      - run: npm install -g wrangler@4.135.0
-      - run: bash client/publish-mirror.sh extension
+      - run: GITHUB_REF_NAME="$EXTENSION_TAG" bash client/publish-mirror.sh extension
         env:
           R2_RELEASE_BUCKET: ${{ vars.R2_RELEASE_BUCKET }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

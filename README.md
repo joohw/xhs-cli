@@ -4,16 +4,11 @@
 
 支持**多账号隔离**（每账号独立浏览器会话目录），适合与 Agent 或自动化流程编排配合；发帖仍以**本地人机确认**为前提。
 
-## 依赖
-
-- **Node.js** 20 及以上
-- **Chrome 或 Chromium**（本机已安装；CLI 通过 Puppeteer 连接，不随包下载浏览器）
-
 ## 安装
 
-```bash
-npm install -g xhs-cli
-```
+从 [GitHub Releases](https://github.com/joohw/xhs-cli/releases/latest) 下载适合本机的安装包。Windows x64 用户运行 EXE 后重新打开终端。macOS 用户按芯片选择 DMG，将 XHS CLI 拖入「应用程序」并打开一次，授权安装终端命令。安装包内置 Node.js 和简体中文浏览器。
+
+旧 npm 发行渠道已弃用。通过 npm 安装过的用户请先执行 `npm uninstall -g xhs-cli`，再安装新版。账号数据保存在 `~/.xhs-cli`。
 
 安装后使用命令 **`xhs`**。完整子命令列表：`xhs help`。
 

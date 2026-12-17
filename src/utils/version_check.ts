@@ -39,7 +39,7 @@ function getCurrentVersion(): string {
 }
 
 
-// 从 npm registry 获取最新版本
+// 从 GitHub Releases 获取最新版本
 async function getLatestVersion(): Promise<string | null> {
   try {
     // 检查 fetch 是否可用
@@ -51,7 +51,7 @@ async function getLatestVersion(): Promise<string | null> {
       controller.abort();
     }, 3000); // 3秒超时
     try {
-      const response = await fetch('https://registry.npmjs.org/xhs-cli/latest', {
+      const response = await fetch('https://api.github.com/repos/joohw/xhs-cli/releases/latest', {
         headers: {
           'Accept': 'application/json',
         },
@@ -62,7 +62,7 @@ async function getLatestVersion(): Promise<string | null> {
         return null;
       }
       const data = await response.json();
-      return data.version || null;
+      return /^v\d+\.\d+\.\d+$/.test(data.tag_name) ? data.tag_name.slice(1) : null;
     } catch (fetchError) {
       clearTimeout(timeoutId);
       throw fetchError;
@@ -103,7 +103,7 @@ export async function checkVersionUpdate(): Promise<void> {
       console.error('\n📦 发现新版本！');
       console.error(`   当前版本: ${currentVersion}`);
       console.error(`   最新版本: ${latestVersion}`);
-      console.error(`   更新命令: PUPPETEER_SKIP_DOWNLOAD=true npm install -g xhs-cli@latest\n`);
+      console.error(`   下载安装包: https://github.com/joohw/xhs-cli/releases/latest\n`);
     }
   } catch (error) {
     // 静默失败，不影响主流程

@@ -5,7 +5,7 @@ const faqs = [
   },
   {
     q: '如何安装？',
-    a: '确保已安装 Node.js 20+，然后运行 npm install -g xhs-cli。安装完成后执行 xhs help 查看所有命令。'
+    a: 'Windows 运行 EXE 后重新打开终端。Mac 将应用拖入「应用程序」并打开一次，授权安装 xhs 命令。旧 npm 包已弃用，迁移前请执行 npm uninstall -g xhs-cli。'
   },
   {
     q: '数据安全吗？',

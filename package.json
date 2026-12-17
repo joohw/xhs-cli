@@ -18,8 +18,7 @@
   "scripts": {
     "build": "tsc",
     "build:test": "tsc -p tsconfig.test.json",
-    "test": "npm run build && npm run build:test && find dist-test -name '*.test.js' -print0 | xargs -0 node --test",
-    "postpublish": "git checkout README.md",
+    "test": "npm run build && npm run build:test && node --test dist-test/*.test.js",
     "dev": "npm run build && node dist/cli/index.js help",
     "deploy": "npm --prefix landing run deploy"
   },
@@ -56,5 +55,6 @@
     "@types/node": "^24.10.0",
     "jsdom": "^26.1.0",
     "typescript": "^5.3.3"
-  }
+  },
+  "private": true
 }

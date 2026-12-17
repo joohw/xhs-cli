@@ -16,7 +16,7 @@ export default function Footer() {
           <Link href="/blog" className="text-slate-300 hover:text-white transition-colors">博客</Link>
           <Link href="/security" className="text-slate-300 hover:text-white transition-colors">安全与数据</Link>
           <a href="https://github.com/joohw/xhs-cli" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors">GitHub</a>
-          <a href="https://www.npmjs.com/package/xhs-cli" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors">NPM</a>
+          <a href="https://github.com/joohw/xhs-cli/releases/latest" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors">版本下载</a>
           <a href="https://github.com/joohw/xhs-cli/issues" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors">Issues</a>
           <a href="https://github.com/joohw/xhs-cli/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors">许可证</a>
         </div>

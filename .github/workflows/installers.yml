@@ -1,0 +1,95 @@
+name: Build installers
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+    branches: [codex/retire-xhs-npm]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installers-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            asset: XhsCLI-win-x64.exe
+          - runner: macos-15
+            asset: XhsCLI-mac-arm64.dmg
+          - runner: macos-15-intel
+            asset: XhsCLI-mac-x64.dmg
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check installer tag
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          expected="v$(node -p "require('./package.json').version")"
+          [[ "$GITHUB_REF_NAME" == "$expected" ]] || { echo "::error::Expected tag $expected"; exit 1; }
+      - run: npm ci
+      - run: npm test
+      - name: Build and test Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install nsis -y --no-progress
+          if ($LASTEXITCODE) { throw 'NSIS installation failed' }
+          $env:Path = "${env:ProgramFiles(x86)}\NSIS;$env:Path"
+          ./client/build.ps1
+      - name: Build and verify macOS disk image
+        if: runner.os == 'macOS' && github.ref_type == 'branch'
+        run: bash client/build-mac.sh
+      - name: Sign and notarize macOS release
+        if: runner.os == 'macOS' && github.ref_type == 'tag'
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_API_KEY_CONTENT: ${{ secrets.APPLE_API_KEY_CONTENT }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: bash client/build-mac.sh --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: .client-build/${{ matrix.asset }}
+          if-no-files-found: error
+          compression-level: 0
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          path: installers
+          merge-multiple: true
+      - name: Publish all three installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          cd installers
+          files=(XhsCLI-win-x64.exe XhsCLI-mac-arm64.dmg XhsCLI-mac-x64.dmg)
+          sha256sum "${files[@]}" > SHA256SUMS
+          gh release create "$TAG" "${files[@]}" SHA256SUMS --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --latest

@@ -5,16 +5,14 @@ export default function CTA() {
         <div className="p-12 text-center">
           <h2 className="text-3xl font-bold text-white mb-4">立即开始使用</h2>
           <p className="text-slate-400 mb-8 max-w-lg mx-auto">
-            一行命令安装，用 CLI 查询运营数据、填写图文内容。
+            下载适合当前系统的版本，打开终端运行 xhs help。
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <a
-              href="https://www.npmjs.com/package/xhs-cli"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/#download"
               className="px-6 py-2.5 bg-rose-700 hover:bg-rose-600 text-white text-sm font-semibold rounded-md transition-colors"
             >
-              npm install -g xhs-cli
+              选择安装包
             </a>
             <a
               href="https://github.com/joohw/xhs-cli"

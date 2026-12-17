@@ -46,7 +46,7 @@ export function createSocialImage(): ImageResponse {
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', color: '#64748b', fontSize: 23 }}>
-          <span>Open source · Node.js 20+</span>
+          <span>Windows · macOS</span>
           <span>xhs-cli.com</span>
         </div>
       </div>

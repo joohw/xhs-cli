@@ -1,3 +1,4 @@
+import Downloads from "@/components/Downloads"
 import type { Metadata } from 'next'
 import Navbar from '@/components/Navbar'
 import Hero from '@/components/Hero'
@@ -12,7 +13,7 @@ import {
   AUTHOR_NAME,
   AUTHOR_URL,
   GITHUB_URL,
-  NPM_URL,
+  RELEASE_URL,
   SITE_DESCRIPTION,
   SITE_NAME,
   SITE_URL,
@@ -47,9 +48,9 @@ const homeJsonLd = {
       url: SITE_URL,
       image: SOCIAL_IMAGE_URL,
       applicationCategory: 'DeveloperApplication',
-      operatingSystem: 'macOS, Windows, Linux',
+      operatingSystem: 'macOS, Windows',
       isAccessibleForFree: true,
-      downloadUrl: NPM_URL,
+      downloadUrl: RELEASE_URL,
       codeRepository: GITHUB_URL,
       license: `${GITHUB_URL}/blob/main/LICENSE`,
       author: {
@@ -73,6 +74,7 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
+        <Downloads />
         <Features />
         <Demo />
         <FAQ />

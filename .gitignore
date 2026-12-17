@@ -9,3 +9,4 @@ cache/
 .cache/
 XHS/
 xhs/
+/.client-build/

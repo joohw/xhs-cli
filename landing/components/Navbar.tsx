@@ -30,9 +30,7 @@ export default function Navbar() {
             </svg>
           </a>
           <a
-            href="https://www.npmjs.com/package/xhs-cli"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="/#download"
             className="px-4 py-1.5 bg-rose-700 hover:bg-rose-600 text-white text-sm font-semibold rounded-md transition-colors"
           >
             立即安装

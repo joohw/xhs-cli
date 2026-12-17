@@ -1,10 +1,16 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Outfit Variable", "Microsoft YaHei", sans-serif;
+}
+
 html {
+  scrollbar-gutter: stable;
   scroll-behavior: smooth;
 }
 
 body {
+  font-family: "Outfit Variable", "Microsoft YaHei", sans-serif;
   background-color: #0f172a;
   color: #e2e8f0;
 }

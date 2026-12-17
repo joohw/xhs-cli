@@ -7,14 +7,11 @@ export default function Hero() {
       <p>让 Agent 在你已登录的浏览器里查找笔记、阅读页面、填写内容。</p>
       <Downloads />
     </div>
-    <figure className="page-scene" aria-label="示例：从小红书页面定位搜索框，输入城市散步">
-      <div className="scene-grid" aria-hidden="true"/>
-      <div className="page-sheet">
-        <div className="sheet-title"><span>xiaohongshu.com</span></div>
-        <div className="sheet-body"><strong>发现</strong><div className="search-field">搜索 <span>城市散步</span></div>
-        <div className="note-grid" aria-hidden="true"><i/><i/><i/></div></div>
+    <figure className="book-scene" aria-label="酒红色硬壳笔记本插画">
+      <div className="book-shadow" />
+      <div className="book"><div className="book-pages"/><div className="book-ribbon"/>
+        <div className="book-cover"><div className="book-mark" aria-hidden="true">xhs<span>cli</span></div></div>
       </div>
-      <div className="scene-pointer" aria-hidden="true"><i/></div>
     </figure>
   </section>
 }

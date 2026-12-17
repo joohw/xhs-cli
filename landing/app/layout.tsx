@@ -7,6 +7,7 @@ import {
   SITE_TITLE,
   SITE_URL,
 } from '@/lib/site'
+import '@fontsource-variable/outfit'
 import './globals.css'
 import './home.css'
 

@@ -9,8 +9,8 @@
 .nav-download {padding:7px 17px;border:1px solid #655360;border-radius:30px}
 .site-bar a:hover,.site-foot a:hover,.cover-actions a:last-child:hover {color:var(--red)}
 .cover {display:grid;grid-template-columns:1.6fr 1fr;align-items:center;gap:3%;padding-block:clamp(60px,9vh,108px) clamp(56px,6vw,88px)}
-.cover h1 {font-size:clamp(42px,5.15vw,75px);line-height:1.2;font-weight:700;letter-spacing:-.055em}
-.cover h1 em {font-style:normal;color:var(--red)}
+.home h1 {font-size:clamp(42px,5.15vw,75px);line-height:1.2;font-weight:700;letter-spacing:-.055em}
+.home h1 em {font-style:normal;color:var(--red)}
 .cover-copy p,.command-detail p,.download-band p {color:var(--muted);line-height:1.85}
 .cover-copy p {max-width:580px;margin:22px 0 0;font-size:clamp(16px,1.35vw,19px)}
 .home h2 {font-size:clamp(30px,3.4vw,48px);font-weight:700;letter-spacing:-.055em}
@@ -69,6 +69,61 @@ body:has(.guide-shell),body:has(.guide-shell) .blog-prose {background:var(--bg);
 .guide-copy.blog-prose :is(h2,h3,th) {color:var(--ink)}
 .guide-copy.blog-prose a {color:var(--red)}
 .guide-copy.blog-prose :is(code,pre) {background:#f2e9e3;color:var(--ink);border-color:var(--line)}
+
+.skill {
+  min-width: 0;
+  padding-block: clamp(50px, 7vw, 96px);
+}
+.skill-agents {
+  display: flex;
+  align-items: center;
+  gap: .2em;
+  padding: .15em .3em;
+  border-radius: 999px;
+  background: white;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.skill-copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 38px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: var(--red);
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+.skill-copy:hover { background: #89172e; }
+.skill details {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.skill summary { cursor: pointer; color: var(--muted); }
+.skill summary:hover, .skill details a { color: var(--red); }
+.skill pre {
+  margin-block: 16px;
+  padding: clamp(14px, 3vw, 24px);
+  background: #f2e9e3;
+  font-size: 14px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skill h1, .skill-copy { animation: rise .65s var(--ease) backwards; }
+  .skill-copy {
+    animation-delay: 100ms;
+    transition: background-color 180ms, transform 150ms;
+  }
+  .skill-copy:active { transform: translateY(1px); }
+}
+@media (max-width: 760px) {
+  .skill h1 { font-size: min(8.6vw, 54px); }
+  .skill-copy { padding-inline: 18px; }
+}
 
 .book-scene {
   justify-self: center;

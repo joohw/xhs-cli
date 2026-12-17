@@ -93,7 +93,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           npm install --global wrangler@4.135.0
-          bash client/publish-mirror.sh
+          bash client/publish-mirror.sh desktop
       - name: Publish all three installers
         env:
           GH_TOKEN: ${{ github.token }}

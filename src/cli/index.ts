@@ -1,19 +1,7 @@
 #!/usr/bin/env node
-// XHS-CLI 入口：子命令见 cliRouter；业务能力见 toolset（impl*）
-
 import { runCli } from './cliRouter.js';
 
-async function main() {
-  const args = process.argv.slice(2);
-  try {
-    await runCli(args);
-  } catch (error) {
-    console.error('❌ 执行出错:', error);
-    if (error instanceof Error) {
-      console.error('错误信息:', error.message);
-    }
-    process.exit(1);
-  }
-}
-
-main();
+runCli(process.argv.slice(2)).catch(error => {
+  console.error('[xhs] ' + (error instanceof Error ? error.message : String(error)));
+  process.exitCode = 1;
+});

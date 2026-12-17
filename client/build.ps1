@@ -15,10 +15,10 @@ if ($LASTEXITCODE) { throw 'Chrome extraction failed' }
 $locales = "$stage\chrome-win64\locales"
 if (!(Test-Path "$locales\zh-CN.pak")) { throw 'Missing Chinese locale' }
 Get-ChildItem $locales -Filter *.pak | Where-Object Name -notmatch '^zh-CN(_(FEMININE|MASCULINE|NEUTER))?\.pak$' | Remove-Item
+New-Item -Type Directory "$stage\cli\client" | Out-Null
+Copy-Item client\update.mjs,client\extension "$stage\cli\client" -Recurse
 Copy-Item LICENSE $stage
-Copy-Item dist,package.json,package-lock.json "$stage\cli" -Recurse
-npm ci --omit=dev --ignore-scripts --prefix "$stage\cli"
-if ($LASTEXITCODE) { throw 'Dependency installation failed' }
+Copy-Item dist,package.json "$stage\cli" -Recurse
 Copy-Item (node -p "process.execPath") "$stage\cli\node.exe"
 curl.exe -fsSL "https://raw.githubusercontent.com/nodejs/node/$(node -v)/LICENSE" -o "$stage\cli\NODE-LICENSE.txt"
 if ($LASTEXITCODE) { throw 'Node license download failed' }

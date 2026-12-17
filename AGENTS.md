@@ -1,37 +1,18 @@
 # 给 AI / 自动化助手的说明（xhs-cli）
 
-本仓库是 **纯命令行工具**：子命令在 **`src/cli/cliRouter.ts`**，业务能力在 **`src/toolset/`** 的 **`impl*`** 与相关模块（无内置 Agent / MCP）。
+## 对外接口
 
-## 与外部 Agent 集成
+- 新版 xhs-cli 与 boss-cli 一样，只向用户和外部 Agent 暴露当前页面及七个通用操作：`snapshot`、`open`、`click`、`drag`、`fill`、`press`、`scroll`。
+- 移除旧 CLI 的账号、登录、搜索、笔记详情、指标和发布等专用命令及对应帮助。外部 Agent 同样通过页面操作完成业务流程，不注册旧 `impl*` 为对外工具。业务操作步骤写在 Skill 中。
+- 从当前页面的可访问性树获取节点引用。操作后返回当前页面树；目标页面不明确或引用过期时明确报错。站内导航优先点击页面已有入口，以保留前端状态。
+- 修改公开命令时，同步更新路由、帮助、README、Skill 和相关测试。
 
-- 若使用 **pi-agent-core** 等宿主：在宿主侧注册工具，**execute** 里直接调用同名 **`impl*`**（与 CLI 共用实现）。业务调用须传入 **`ResolvedSession`**（例如先 `resolveSession()` 或 `resolveSession('<slug>')` 再传给 `implLogin` 等）。
-- **账号**：未传 `--account` 时仅使用 registry 的 **`currentAccount`**（无单账号自动推断、无位置参数 slug）。无当前账号时 `resolveSession()` 会抛错，须 `xhs account use <slug>` 或 `resolveSession('<slug>')`。
-- 数据与缓存目录约定见 **`src/config.ts`**（应用根 `~/.xhs-cli`，业务数据在 `~/.xhs-cli/.cache/`）。
+## 会话与调试
 
-## 入口
+- 复用当前账号的浏览器会话，保留用户窗口和登录态。遇到登录、扫码、验证码或人工确认时暂停，由用户在浏览器中完成。
+- 调试结束只断开 CDP 连接。不得清理或替换用户已有的浏览器数据。
+- 路径约定见 `src/config.ts`。应用数据位于 `~/.xhs-cli/.cache/`，账号浏览器数据位于 `accounts/<slug>/browser-data`，当前账号记录在 `accounts/registry.json` 的 `currentAccount` 中。
 
-- 本地：`npm run build` 后 `node dist/cli/index.js <子命令>`，或全局 `xhs`（`npm link`）。
-- 帮助：`xhs help`。
+## 实现原则
 
-## 本地调试约定
-
-- 调试需要小红书登录态时，优先复用当前账号对应的本机 Chrome 会话（`~/.xhs-cli/.cache/accounts/<slug>/browser-data`，未配置多账号时为 `~/.xhs-cli/.cache/browser-data`），不要清理或替换用户已有登录态。
-- 若当前会话已经登录，可直接通过 CLI / toolset 作为接口继续调试，例如 `node dist/cli/index.js browser home --limit 3`、`node dist/cli/index.js browser search <关键词>`、`node dist/cli/index.js metrics`。
-- 若调试命令提示未登录、登录态失效或需要验证码/扫码/人工确认，应暂停并请求用户在打开的浏览器中完成登录，再继续调试。
-- 调试或实现站内跳转时，尽可能优先使用页面 DOM 操作（点击现有入口、按钮、菜单、Tab）来导航，保留平台前端状态与上下文参数；只有找不到可用入口时才使用直接 URL 跳转作为兜底。
-- 调试结束后只 detach CDP，不关闭用户浏览器窗口；不要主动删除 `browser-data` 或账号目录。
-
-## 目录约定（`src/config.ts`）
-
-- 应用根目录：`~/.xhs-cli`（仅作父目录）
-- 应用生成内容：`~/.xhs-cli/.cache/`
-- **多账号**：`~/.xhs-cli/.cache/accounts/<slug>/browser-data`；**当前账号**在 `accounts/registry.json` 的 `currentAccount`
-- 发布归档（可选）：`~/.xhs-cli/.cache/published/`
-
-**发帖**：`post` 子命令仅使用当次传入的 `--title`、`--content`（或 `--content-file`）与 `--image` 路径。
-
-## 实现位置
-
-- CLI：`src/cli/cliRouter.ts`；会话解析：`src/toolset/sessionResolve.ts`（`resolveAccountSlug` / `resolveSession`）
-- 小红书业务：`src/toolset/`（`post.ts`、`login.ts`、`get_*` 等）
-- 浏览器：`src/browser/index.ts`
+- 优先定位并验证根因，避免添加掩盖缺陷的回退路径。保持设计简洁，兼顾执行效率。

@@ -1,7 +1,7 @@
 {
   "name": "xhs-cli",
   "version": "1.4.2",
-  "description": "小红书创作者 CLI：多账号会话、发帖与数据抓取（人机确认发布）",
+  "description": "小红书当前页面操作与多账号会话",
   "type": "module",
   "main": "dist/cli/index.js",
   "types": "dist/cli/index.d.ts",
@@ -18,7 +18,7 @@
   "scripts": {
     "build": "tsc",
     "build:test": "tsc -p tsconfig.test.json",
-    "test": "npm run build && npm run build:test && node --test dist-test/*.test.js",
+    "test": "npm run build && npm run build:test && node --test dist-test/*.test.js && node --test client/update.test.mjs",
     "dev": "npm run build && node dist/cli/index.js help",
     "deploy": "npm --prefix landing run deploy"
   },
@@ -45,16 +45,15 @@
   },
   "homepage": "https://github.com/joohw/xhs-cli#readme",
   "engines": {
-    "node": ">=20.0.0"
-  },
-  "dependencies": {
-    "puppeteer-core": "^24.29.1"
+    "node": ">=22.4.0"
   },
   "devDependencies": {
     "@types/jsdom": "^28.0.3",
     "@types/node": "^24.10.0",
     "jsdom": "^26.1.0",
-    "typescript": "^5.3.3"
+    "typescript": "^5.3.3",
+    "puppeteer-core": "^24.29.1",
+    "devtools-protocol": "0.0.1521046"
   },
   "private": true
 }

@@ -51,8 +51,9 @@ find "$browser" -type d -name '*.lproj' ! -iname 'base.lproj' ! -name 'zh_CN.lpr
 for plist in "$browser/Contents/Info.plist" "$framework/Resources/Info.plist"; do
   plutil -replace CFBundleDevelopmentRegion -string zh_CN "$plist"
 done
-cp -R dist package.json package-lock.json "$res/cli/"
-npm ci --omit=dev --ignore-scripts --prefix "$res/cli"
+mkdir -p "$res/cli/client"
+cp -R client/update.mjs client/extension "$res/cli/client/"
+cp -R dist package.json "$res/cli/"
 cp "$(node -p 'process.execPath')" "$app/Contents/MacOS/node"
 curl -fsSL "https://raw.githubusercontent.com/nodejs/node/$(node -v)/LICENSE" -o "$res/cli/NODE-LICENSE.txt"
 cp LICENSE "$res/"

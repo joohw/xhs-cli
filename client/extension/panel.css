@@ -1,0 +1,44 @@
+:root {
+  color-scheme: light dark;
+  --ink: light-dark(#202126,#f5f5f6);
+  --muted: light-dark(#676972,#b4b5be);
+  --line: light-dark(#e6e6eb,#38393e);
+  --soft: light-dark(#f6f6f8,#28292d);
+  --brand: light-dark(#d60c36,#ff5572);
+  font: 14px/1.55 system-ui, "Microsoft YaHei", sans-serif;
+  background: light-dark(#fff,#191a1e);
+  color: var(--ink);
+}
+* { box-sizing: border-box }
+body { margin: 0 }
+main { max-width: 480px; margin: auto; padding: 20px 16px }
+[hidden] { display: none !important }
+#current, li button { display: flex; align-items: center; gap: 12px; text-align: left }
+#current { padding: 16px; background: var(--soft); border-radius: 16px }
+.avatar {
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px;
+  background: var(--soft); border-radius: 50%; font-weight: 600;
+}
+#current .avatar { width: 46px; height: 46px; background: #e31840; color: white; font-size: 19px }
+strong { display: block; font-size: 17px; overflow-wrap: anywhere }
+small { font-size: 12px; color: var(--muted) }
+small::before { content: ''; display: inline-block; background: #20ae78; width: 7px; height: 7px; margin-right: 6px; border-radius: 50% }
+h2, label { font-size: 13px; font-weight: 600; color: var(--muted) }
+h2 { margin: 24px 0 8px }
+ul { padding: 0; list-style: none; margin: 0 0 16px }
+li + li { border-top: 1px solid var(--line) }
+button, input { font: inherit; color: inherit; width: 100%; border: 0; border-radius: 11px; background: var(--soft); padding: 11px }
+button { cursor: pointer; font-weight: 600 }
+button:hover { filter: brightness(.94) }
+button:disabled { opacity: .55; cursor: wait }
+li button { background: transparent; padding: 12px 16px; overflow-wrap: anywhere }
+li button:hover { background: var(--soft) }
+li button:hover .avatar { background: light-dark(#e8e8ef,#393a41) }
+li button::after { content: '切换'; margin-left: auto; flex: none; font-size: 12px; color: var(--brand) }
+.primary { background: #dc143d; color: white }
+input { margin: 8px 0 12px; border: 1px solid var(--line) }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px }
+.actions { display: grid; grid-template-columns: 1fr 2fr; gap: 8px }
+p { color: var(--muted); font-size: 13px }
+#add, form { margin-top: 16px }
+#status { color: var(--brand); overflow-wrap: anywhere }

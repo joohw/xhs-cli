@@ -1,8 +1,9 @@
+import { extensionId, prepareExtension } from '../accounts/extension.js';
 import { spawn, type ChildProcess } from 'node:child_process';
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import readline from 'node:readline';
 import path from 'node:path';
-import puppeteer, { type Browser } from 'puppeteer-core';
+import type { Browser } from 'puppeteer-core';
 import { BROWSER_USER_DATA_DIR, ensureAppDataLayout } from '../config.js';
 
 /** 与 @puppeteer/browsers 一致，解析 Chrome 启动日志中的 CDP WebSocket URL。 */
@@ -45,12 +46,12 @@ async function probeRemoteDebuggingWsEndpoint(
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(`http://127.0.0.1:${port}/json/version`, {
-      signal: ctrl.signal,
+      signal: ctrl.signal, redirect: 'error',
     });
     if (!res.ok) return undefined;
     const data = (await res.json()) as { webSocketDebuggerUrl?: string };
     const ws = data.webSocketDebuggerUrl;
-    return typeof ws === 'string' && ws.length > 0 ? ws : undefined;
+    return typeof ws === 'string' && ws.startsWith('ws://127.0.0.1:' + port + '/devtools/browser/') ? ws : undefined;
   } catch {
     return undefined;
   } finally {
@@ -176,14 +177,16 @@ export type ConnectBrowserOptions = {
   executablePath?: string;
   userDataDir?: string;
   headless?: boolean;
+  accountId?: string;
+  startUrl?: string;
   extraArgs?: string[];
 };
 
 /**
  * spawn + CDP connect：Node 退出时只断连，不 kill 浏览器（与 boss-cli 一致）。
- * 同一 user-data-dir 跨命令经固定调试端口复用 Chrome 实例。
+ * 通过账号目录下的 DevToolsActivePort 复用 Chrome 实例。
  */
-export async function connectBrowser(options: ConnectBrowserOptions = {}): Promise<Browser> {
+export async function browserEndpoint(options: ConnectBrowserOptions = {}): Promise<string> {
   const executablePath =
     options.executablePath?.trim() ||
     process.env.CHROME_PATH?.trim() ||
@@ -203,43 +206,66 @@ export async function connectBrowser(options: ConnectBrowserOptions = {}): Promi
   }
 
   const headless = options.headless ?? process.env.XHS_BROWSER_HEADLESS === 'true';
-  const port = remoteDebuggingPortForUserDataDir(userDataDir);
+  const marker = path.join(userDataDir, 'DevToolsActivePort');
+  const [savedPort, savedPath] = existsSync(marker) ? readFileSync(marker,'utf8').trim().split(/\r?\n/) : [];
+  const explicit = process.env.XHS_BROWSER_REMOTE_DEBUGGING_PORT;
+  if (explicit && !options.accountId && (!/^[1-9]\d{0,4}$/.test(explicit) || Number(explicit) > 65535)) {
+    throw Error('无效的调试端口 ' + explicit);
+  }
+  const port = explicit && !options.accountId ? Number(explicit) : Number(savedPort);
 
   clearSpawnedChromeProcessRef();
 
-  const existingWsUrl = await probeRemoteDebuggingWsEndpoint(port, 800);
-  if (existingWsUrl) {
-    return await puppeteer.connect({
-      browserWSEndpoint: existingWsUrl,
-      defaultViewport: headless ? { width: 1280, height: 720 } : null,
-    });
-  }
+  const candidate = port ? await probeRemoteDebuggingWsEndpoint(port, 800) : undefined;
+  const existingWsUrl = candidate && ((explicit && !options.accountId) || new URL(candidate).pathname === savedPath) ? candidate : undefined;
+  if (existingWsUrl) return existingWsUrl;
 
+  const extension = await prepareExtension(userDataDir, options.accountId ?? '');
+  // Apply preferences only before starting our own profile, while Chrome is offline.
+  const profileDir = path.join(userDataDir, 'Default');
+  mkdirSync(profileDir, { recursive: true });
+  const preferencesPath = path.join(profileDir, 'Preferences');
+  const prefs = existsSync(preferencesPath) ? JSON.parse(readFileSync(preferencesPath, 'utf8')) : {};
+  prefs.profile ??= {};
+  prefs.profile.web_app ??= {};
+  prefs.signin ??= {};
+  prefs.extensions ??= {};
+  prefs.extensions.pinned_extensions ??= [];
+  const pin = !prefs.extensions.pinned_extensions.includes(extensionId);
+  if (pin) prefs.extensions.pinned_extensions.push(extensionId);
+  if (pin || prefs.profile.web_app.install_by_user_enabled !== false ||
+      prefs.signin.allowed !== false || prefs.signin.allowed_on_next_startup !== false) {
+    prefs.profile.web_app.install_by_user_enabled = false;
+    prefs.signin.allowed = false;
+    prefs.signin.allowed_on_next_startup = false;
+    const temporaryPath = preferencesPath + '.' + process.pid + '.tmp';
+    writeFileSync(temporaryPath, JSON.stringify(prefs), { mode: 0o600 });
+    renameSync(temporaryPath, preferencesPath);
+  }
   lastChromeLaunchHeadless = !!headless;
 
   const userArgs = [
+    ...(process.platform === 'win32' ? ['--lang=zh-CN'] : []),
+    '--load-extension=' + extension,
     '--disable-infobars',
     '--disable-restore-session-state',
     '--disable-session-crashed-bubble',
     '--no-first-run',
     '--no-default-browser-check',
-    ...(headless ? [] : ['--start-maximized']),
+    ...(headless || options.extraArgs?.some(arg => arg.startsWith('--window-size=')) ? [] : ['--start-maximized']),
     ...(options.extraArgs ?? []),
   ];
 
-  let chromeArgs = puppeteer
-    .defaultArgs({
-      browser: 'chrome',
-      userDataDir,
-      headless,
-      args: userArgs,
-    })
-    .filter((a) => a !== '--enable-automation' && a !== 'about:blank' && a !== 'data:,');
+  const chromeArgs = [
+    '--xhs-cli-client', '--user-data-dir=' + userDataDir,
+    ...(headless ? ['--headless=new'] : []), ...userArgs,
+  ];
 
   if (!chromeArgs.some((a) => a.startsWith('--remote-debugging-'))) {
-    chromeArgs.push(`--remote-debugging-port=${port}`);
+    chromeArgs.push(`--remote-debugging-port=${explicit && !options.accountId ? port : 0}`);
   }
 
+  chromeArgs.push(options.startUrl ?? 'https://xhs-cli.com/skill');
   const proc = spawn(executablePath, chromeArgs, {
     detached: true,
     env: process.env,
@@ -262,6 +288,10 @@ export async function connectBrowser(options: ConnectBrowserOptions = {}): Promi
   }
 
   try {
+    // Keep draining Chrome logs without keeping the CLI process alive.
+    for (const stream of [proc.stdout, proc.stderr]) {
+      if (stream && 'unref' in stream && typeof stream.unref === 'function') stream.unref();
+    }
     proc.stdout?.resume();
     proc.stderr?.resume();
   } catch {
@@ -278,18 +308,11 @@ export async function connectBrowser(options: ConnectBrowserOptions = {}): Promi
     clearSpawnedChromeProcessRef();
   }
 
-  try {
-    return await puppeteer.connect({
-      browserWSEndpoint: wsUrl,
-      defaultViewport: headless ? { width: 1280, height: 720 } : null,
-    });
-  } catch (e) {
-    try {
-      proc.kill();
-    } catch {
-      /* ignore */
-    }
-    clearSpawnedChromeProcessRef();
-    throw e;
-  }
+  return wsUrl;
+}
+
+// Used only by the retired internal toolset during development.
+export async function connectBrowser(options: ConnectBrowserOptions = {}): Promise<Browser> {
+  const { default: puppeteer } = await import('puppeteer-core');
+  return puppeteer.connect({ browserWSEndpoint: await browserEndpoint(options), defaultViewport: null });
 }

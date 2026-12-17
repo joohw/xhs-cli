@@ -101,3 +101,9 @@ xhs posted
 
 - 仓库：<https://github.com/joohw/xhs-cli>
 - Issues：<https://github.com/joohw/xhs-cli/issues>
+
+## 发布安装包
+
+先在 GitHub Actions 手动运行 Build installers，下载三个平台的构建产物验证。正式发布时递增 package.json 和 package-lock.json 的版本，推送对应的 `vX.Y.Z` 标签。工作流会运行测试，对两份 macOS DMG 使用 Developer ID 签名并公证，再将三个安装包和 SHA256SUMS 发布到 GitHub Releases。Windows 安装包使用当前用户的 PATH。
+
+macOS 发布需要仓库密钥 CSC_LINK、CSC_KEY_PASSWORD、APPLE_API_KEY_CONTENT、APPLE_API_KEY_ID、APPLE_API_ISSUER 和 APPLE_TEAM_ID。配置仓库变量 R2_RELEASE_BUCKET 及密钥 CLOUDFLARE_ACCOUNT_ID、CLOUDFLARE_API_TOKEN 后，工作流也会将版本目录和 latest 下载镜像同步到该 R2 存储桶。首个安装包版本发布后再部署落地页，以确保三个下载链接都可访问。

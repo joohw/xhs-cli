@@ -4,7 +4,6 @@ on:
   workflow_dispatch:
   push:
     tags: ['v*']
-    branches: [codex/retire-xhs-npm]
 
 permissions:
   contents: read
@@ -83,6 +82,18 @@ jobs:
         with:
           path: installers
           merge-multiple: true
+      - name: Generate checksums
+        working-directory: installers
+        run: sha256sum XhsCLI-win-x64.exe XhsCLI-mac-arm64.dmg XhsCLI-mac-x64.dmg > SHA256SUMS
+      - name: Publish Cloudflare R2 mirror
+        if: vars.R2_RELEASE_BUCKET != ''
+        env:
+          R2_RELEASE_BUCKET: ${{ vars.R2_RELEASE_BUCKET }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          npm install --global wrangler@4.135.0
+          bash client/publish-mirror.sh
       - name: Publish all three installers
         env:
           GH_TOKEN: ${{ github.token }}
@@ -91,5 +102,5 @@ jobs:
           set -euo pipefail
           cd installers
           files=(XhsCLI-win-x64.exe XhsCLI-mac-arm64.dmg XhsCLI-mac-x64.dmg)
-          sha256sum "${files[@]}" > SHA256SUMS
+          sha256sum -c SHA256SUMS
           gh release create "$TAG" "${files[@]}" SHA256SUMS --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --latest

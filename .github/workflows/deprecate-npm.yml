@@ -16,6 +16,10 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
+      - name: Verify npm authentication
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm whoami --registry=https://registry.npmjs.org
       - name: Mark existing npm versions deprecated
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

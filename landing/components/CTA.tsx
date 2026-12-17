@@ -9,7 +9,7 @@ export default function CTA() {
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <a
-              href="/#download"
+              href="#download"
               className="px-6 py-2.5 bg-rose-700 hover:bg-rose-600 text-white text-sm font-semibold rounded-md transition-colors"
             >
               选择安装包

@@ -1,6 +1,7 @@
 ---
 title: 第一次读取小红书页面
-description: 从安装包到第一棵页面树
+description: 安装匹配系统与架构的 xhs-cli 客户端，运行 xhs snapshot 读取第一棵小红书页面树，识别节点引用并执行点击。
+keywords: xhs snapshot, xhs open, xhs click, 小红书页面树, xhs-cli 上手
 date: 2026-12-18
 updated: 2026-12-18
 ---

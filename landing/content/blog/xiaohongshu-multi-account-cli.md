@@ -1,6 +1,7 @@
 ---
 title: 复用本机浏览器会话
-description: 确认当前账号和目标标签页
+description: 了解 xhs-cli 如何通过本地浏览器数据目录复用小红书账号会话，核对当前账号身份、切换目标标签页并保留登录态。
+keywords: 小红书多账号, 浏览器会话复用, xhs snapshot, 登录态保留
 date: 2026-12-18
 updated: 2026-12-18
 ---

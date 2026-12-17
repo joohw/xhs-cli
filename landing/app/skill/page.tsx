@@ -1,9 +1,10 @@
+import type { Metadata } from 'next'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import Image from 'next/image'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
-import { SITE_URL } from '@/lib/site'
+import { SITE_NAME, SITE_URL, SOCIAL_IMAGE_URL } from '@/lib/site'
 import CopySkill from './CopySkill'
 
 const agents = [
@@ -16,11 +17,30 @@ const agents = [
 ]
 const skillUrl = '/skills/xhs-cli/SKILL.md'
 
-export const metadata = {
-  title: '浏览器 Skill',
-  description: '复制 xhs-cli Skill，让 AI 助手在小红书查找笔记、阅读页面或填写内容。',
-  alternates: { canonical: SITE_URL + '/skill' },
-  openGraph: { title: '浏览器 Skill | xhs-cli', url: SITE_URL + '/skill' },
+const skillTitle = '浏览器 Skill'
+const skillDescription = '复制 xhs-cli Skill 或下载 SKILL.md，让 Claude Code、Codex、Cursor、Gemini CLI 等 AI 助手在小红书查找笔记、阅读页面或填写内容。'
+const skillCanonical = SITE_URL + '/skill'
+
+export const metadata: Metadata = {
+  title: skillTitle,
+  description: skillDescription,
+  keywords: [SITE_NAME, 'xhs-cli Skill', 'SKILL.md', '小红书 AI 助手', 'Claude Code', 'Codex'],
+  alternates: { canonical: skillCanonical },
+  openGraph: {
+    type: 'website',
+    siteName: SITE_NAME,
+    locale: 'zh_CN',
+    url: skillCanonical,
+    title: `${skillTitle} | ${SITE_NAME}`,
+    description: skillDescription,
+    images: [SOCIAL_IMAGE_URL],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${skillTitle} | ${SITE_NAME}`,
+    description: skillDescription,
+    images: [SOCIAL_IMAGE_URL],
+  },
 }
 
 export default async function SkillPage() {

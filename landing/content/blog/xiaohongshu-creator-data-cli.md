@@ -1,6 +1,7 @@
 ---
 title: 阅读创作者数据页面
-description: 从导航入口读取页面可见数据
+description: 从小红书页面导航进入创作者后台，使用 xhs snapshot 和 xhs scroll 读取可见数据指标、单位与日期范围。
+keywords: 小红书创作者数据, 小红书后台指标, xhs scroll, 数据读取
 date: 2026-12-18
 updated: 2026-12-18
 ---

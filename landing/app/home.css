@@ -98,6 +98,119 @@
 .download-options a:hover, .download-options a:focus-visible { background: #302a31; }
 .download span { color: var(--muted); font-size: 14px; margin-left: auto; }
 
+.home-section {
+  border-top: 1px solid var(--line);
+  padding-block: clamp(44px, 5.8vw, 80px);
+}
+
+.section-head {
+  margin-bottom: 28px;
+}
+
+.section-head h2, .faq h2 {
+  font-size: clamp(24px, 2.6vw, 36px);
+  font-weight: 650;
+  letter-spacing: -.045em;
+}
+
+.section-head p {
+  margin-top: 10px;
+  max-width: 680px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.section-head a, .faq a {
+  color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
+.section-head a:hover, .faq a:hover { color: var(--ink); }
+
+.prompts {
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.prompts button {
+  cursor: pointer;
+  padding: 14px 4px;
+  font-size: 14px;
+}
+
+.choices button[aria-pressed=true] {
+  background: var(--surface);
+  box-shadow: inset 0 -3px var(--red);
+  color: var(--red);
+  font-weight: 700;
+}
+
+.choices button:hover { color: var(--red); }
+
+.prompt-line {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 24px;
+}
+
+.prompt-line + .prompt-line { border-top: 1px solid var(--line); }
+.prompt-line span { color: var(--red); font: 700 26px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.prompt-line p { color: var(--ink); line-height: 1.8; }
+
+.prompt-line button {
+  width: 104px;
+  white-space: nowrap;
+  margin-left: auto;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+  border-radius: 6px;
+  flex-shrink: 0;
+  padding: 11px 18px;
+}
+
+.prompt-line button:hover { background: var(--primary-hover); }
+
+.faq h2 { margin-bottom: 24px; }
+.faq details { border-top: 1px solid var(--line); }
+.faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 0;
+  font-size: clamp(17px, 1.45vw, 20px);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary:hover { color: var(--red); }
+.faq-plus {
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--red);
+  flex-shrink: 0;
+}
+.faq details[open] .faq-plus { transform: rotate(45deg); }
+.faq details p {
+  max-width: 720px;
+  padding-bottom: 22px;
+  color: var(--muted);
+  line-height: 1.85;
+}
+
 .skill { min-width: 0; padding-block: clamp(50px, 7vw, 96px); }
 .skill-agents {
   display: flex;
@@ -143,9 +256,24 @@
   .cover-copy .download { animation-delay: 225ms; }
   .book-scene { animation: rise 760ms var(--ease) 150ms backwards; }
   .download-options[open] > div { animation: rise .2s var(--ease); }
-  .download summary svg:last-child { transition: transform .18s var(--ease); }
-  .download-main, .download summary, .skill-copy { transition: background-color 180ms, transform 150ms; }
-  .skill-copy:active { transform: translateY(1px); }
+  .download summary svg:last-child, .faq-plus { transition: transform .22s var(--ease); }
+  .download-main, .download summary, .skill-copy, .choices button, .prompt-line button, .prompt-line {
+    transition: color 160ms ease, background-color 180ms ease, transform 150ms ease;
+  }
+  .skill-copy:active, .prompt-line button:active { transform: translateY(1px); }
+  .prompt-line:hover { background-color: #22222a; }
+  .prompt-line p { animation: rise .24s var(--ease) backwards; }
+  .prompt-line:nth-child(2) p { animation-delay: 35ms; }
+  .prompt-line:nth-child(3) p { animation-delay: 70ms; }
+
+  #faq details::details-content {
+    interpolate-size: allow-keywords;
+    height: 0;
+    overflow: clip;
+    opacity: 0;
+    transition: height 260ms var(--ease), opacity 180ms ease, content-visibility 260ms allow-discrete;
+  }
+  #faq details[open]::details-content { height: auto; opacity: 1; }
 }
 
 @media (max-width: 760px) {
@@ -153,6 +281,10 @@
   .cover h1 { font-size: clamp(35px, 8.6vw, 54px); }
   .cover-copy p { margin-top: 16px; }
   .book-scene { width: min(75%, 300px); margin-top: 12px; }
+  .choices { grid-template-columns: repeat(3, 1fr); }
+  .choices button { padding: 12px 0; }
+  .prompt-line { flex-wrap: wrap; padding: 16px; gap: 10px; }
+  .prompt-line p { flex: 1; min-width: 80%; }
   .skill h1 { font-size: min(8.6vw, 54px); }
   .skill-copy { padding-inline: 18px; }
 }

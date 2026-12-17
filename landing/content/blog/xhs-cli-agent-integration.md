@@ -1,6 +1,7 @@
 ---
 title: 让 Agent 使用页面操作
-description: 通过同一套终端命令读取与操作页面
+description: 将 xhs-cli Skill 与终端命令交给 AI 助手，基于页面树节点引用执行点击和填写，遇到扫码、验证码或确认时交接给用户。
+keywords: xhs-cli Skill, AI 助手集成, 页面节点引用, 人工交接
 date: 2026-12-18
 updated: 2026-12-18
 ---

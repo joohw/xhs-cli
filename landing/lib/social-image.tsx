@@ -41,7 +41,7 @@ export function createSocialImage(): ImageResponse {
             Read the page. Use the terminal.
           </div>
           <div style={{ display: 'flex', color: '#94a3b8', fontSize: 31 }}>
-            snapshot / open / click / fill / press / scroll
+            snapshot / open / click / drag / fill / press / scroll
           </div>
         </div>
 

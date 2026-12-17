@@ -12,6 +12,7 @@ description: 使用本地 xhs 命令读取当前小红书页面，通过可访�
 | `xhs snapshot` | 读取页面 |
 | `xhs open <url>` | 在当前页打开 HTTP 或 HTTPS 网址 |
 | `xhs click <ref>` | 点击最新树中的节点 |
+| `xhs drag <from> <to>` | 拖拽两个可见节点引用或两个视口坐标，例如 `xhs drag "[100,80]" "[300,80]"` |
 | `xhs fill <ref> <text>` | 替换输入框文本 |
 | `xhs press <key>` | 发送 Enter、Tab 或 Escape 等按键 |
 | `xhs scroll <pixels>` | 垂直滚动，负数向上 |

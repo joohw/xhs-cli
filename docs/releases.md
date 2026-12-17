@@ -17,3 +17,5 @@
 ## 客户端
 
 使用分支上的 Build installers 手动构建检查 Windows x64 和 macOS arm64、x64。正式发布时更新 package.json 和锁文件，推送对应的 `vX.Y.Z` 标签。macOS 发布构建执行签名和公证。检查 R2 的 `desktop/latest.txt`、`desktop/latest/SHA256SUMS` 和 GitHub Release 附件。
+
+如果运行器调度失败，需要使用更新后的工作流重建尚未发布的安装包，可在 main 手动运行 Build installers，在 `release_tag` 填入原标签。所有构建均检出该标签，保留签名、公证和校验步骤。留空时只构建测试包。

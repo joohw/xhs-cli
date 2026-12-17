@@ -6,16 +6,16 @@ import { getAllBlogPosts } from '@/lib/blog'
 import { SITE_URL, SOCIAL_IMAGE_URL } from '@/lib/site'
 
 export const metadata: Metadata = {
-  title: '小红书运营自动化教程',
-  description: 'xhs-cli 教程：小红书多账号会话、运营数据查询、图文发帖工作流与外部 Agent 集成实践。',
+  title: '页面操作指南',
+  description: 'xhs-cli 教程：页面引用、会话复用与交互示例。',
   alternates: {
     canonical: `${SITE_URL}/blog`,
   },
   openGraph: {
     type: 'website',
     url: `${SITE_URL}/blog`,
-    title: '小红书运营自动化教程 | xhs-cli',
-    description: 'xhs-cli 教程：小红书多账号会话、运营数据查询、图文发帖工作流与外部 Agent 集成实践。',
+    title: '页面操作指南 | xhs-cli',
+    description: 'xhs-cli 教程：页面引用、会话复用与交互示例。',
     locale: 'zh_CN',
     images: [
       {
@@ -28,8 +28,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: '小红书运营自动化教程 | xhs-cli',
-    description: 'xhs-cli 教程：小红书多账号会话、运营数据查询、图文发帖工作流与外部 Agent 集成实践。',
+    title: '页面操作指南 | xhs-cli',
+    description: 'xhs-cli 教程：页面引用、会话复用与交互示例。',
     images: [SOCIAL_IMAGE_URL],
   },
 }
@@ -42,8 +42,8 @@ export default function BlogIndexPage() {
       <Navbar />
       <main className="px-6 pt-28 pb-16">
         <div className="max-w-6xl mx-auto">
-        <h1 className="text-3xl font-bold text-white mb-3">小红书运营自动化教程</h1>
-        <p className="text-slate-400 mb-10">从安装登录到数据查询、图文发帖和外部 Agent 集成，所有示例均与当前 CLI 命令保持一致。</p>
+        <h1 className="text-3xl font-bold text-white mb-3">页面操作指南</h1>
+        <p className="text-slate-400 mb-10">从当前页面树出发，按可见节点完成操作。</p>
 
         {posts.length === 0 ? (
           <p className="text-slate-300">暂无文章。</p>

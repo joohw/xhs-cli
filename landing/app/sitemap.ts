@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const posts = getAllBlogPosts()
   const blogLastModified = posts[0]?.lastModified
   const entries: MetadataRoute.Sitemap = [
+    { url: SITE_URL + '/skill', priority: 0.9 },
     {
       url: SITE_URL,
       changeFrequency: 'weekly',

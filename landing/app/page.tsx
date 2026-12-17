@@ -2,11 +2,7 @@ import Downloads from "@/components/Downloads"
 import type { Metadata } from 'next'
 import Navbar from '@/components/Navbar'
 import Hero from '@/components/Hero'
-import Features from '@/components/Features'
 import Demo from '@/components/Demo'
-import FAQ from '@/components/FAQ'
-import Guides from '@/components/Guides'
-import CTA from '@/components/CTA'
 import Footer from '@/components/Footer'
 import StructuredData from '@/components/StructuredData'
 import {
@@ -69,17 +65,13 @@ const homeJsonLd = {
 
 export default function Home() {
   return (
-    <div className="bg-slate-950 min-h-screen">
+    <div className="home">
       <StructuredData data={homeJsonLd} />
       <Navbar />
       <main>
         <Hero />
-        <Downloads />
-        <Features />
         <Demo />
-        <FAQ />
-        <Guides />
-        <CTA />
+        <Downloads />
       </main>
       <Footer />
     </div>

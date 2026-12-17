@@ -1,8 +1,8 @@
 export const SITE_URL = 'https://xhs-cli.com'
 export const SITE_NAME = 'xhs-cli'
-export const SITE_TITLE = 'xhs-cli — 小红书运营命令行工具'
+export const SITE_TITLE = 'xhs-cli — 小红书页面操作工具'
 export const SITE_DESCRIPTION =
-  '小红书创作者 CLI：支持多账号会话、运营指标、笔记数据与图文发帖填表。默认保留人工确认发布，也可在外部 Agent 宿主中复用 Node.js 实现。'
+  '在终端读取小红书页面的可访问性树，通过节点引用点击、填写、按键和滚动。下载 Windows 或 macOS 安装包，阅读给 Agent 的 Skill。'
 
 export const GITHUB_URL = 'https://github.com/joohw/xhs-cli'
 export const RELEASE_URL = `${GITHUB_URL}/releases/latest`

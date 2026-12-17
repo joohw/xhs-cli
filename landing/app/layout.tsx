@@ -8,6 +8,7 @@ import {
   SITE_URL,
 } from '@/lib/site'
 import './globals.css'
+import './home.css'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

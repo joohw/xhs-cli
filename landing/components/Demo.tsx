@@ -1,80 +1,22 @@
-const examples = [
-  {
-    title: '添加并登录账号',
-    lines: [
-      { prompt: true, text: 'xhs account add brand-a' },
-      { prompt: true, text: 'xhs account use brand-a' },
-      { prompt: true, text: 'xhs login' },
-      { prompt: false, text: '登录成功', highlight: true },
-    ]
-  },
-  {
-    title: '获取运营指标',
-    lines: [
-      { prompt: true, text: 'xhs metrics' },
-      { prompt: false, text: '总粉丝: 10.2K  净增: 128' },
-      { prompt: false, text: '点赞: 245.6K  收藏: 86.3K' },
-    ]
-  },
-  {
-    title: '查看最近笔记',
-    lines: [
-      { prompt: true, text: 'xhs recent --limit 20' },
-      { prompt: false, text: 'ID: 64f...' },
-      { prompt: false, text: '浏览: 2.1K  点赞: 326', highlight: true },
-    ]
-  },
-  {
-    title: '发布新笔记',
-    lines: [
-      { prompt: true, text: 'xhs post --title "标题" --content "内容" --image ./cover.jpg' },
-      { prompt: false, text: '已填入标题与正文' },
-      { prompt: false, text: '请在页面中确认后发布', highlight: true },
-    ]
-  }
+'use client'
+
+import { useState } from 'react'
+
+const commands = [
+  ['snapshot', '读取页面', 'xhs snapshot', '读取当前页面的 URL、节点角色、名称和引用。每次操作后都会得到新的页面树。'],
+  ['open', '打开网址', 'xhs open https://www.xiaohongshu.com/', '在当前标签页打开 HTTP 或 HTTPS 网址。站内导航优先点击已有链接，以保留页面上下文。'],
+  ['click', '点击节点', 'xhs click 18426', '从最新页面树选取目标，传入方括号内的数字。示例中的引用仅用于演示。'],
+  ['fill', '填写文字', 'xhs fill 70218 "城市散步"', '用指定文本替换可编辑节点的内容。实际输入框引用取自当前页面树。'],
+  ['press', '发送按键', 'xhs press Enter', '向当前焦点发送按键。例如用 Enter 提交搜索，用 Tab 移动焦点，用 Escape 关闭弹层。'],
+  ['scroll', '滚动页面', 'xhs scroll -480', '按像素垂直滚动。负数向上，正数向下；滚动后读取新出现的内容。'],
 ]
 
 export default function Demo() {
-  return (
-    <section id="examples" className="py-24 px-6">
-      <div className="max-w-6xl mx-auto">
-        <h2 className="text-3xl font-bold text-white mb-2">使用示例</h2>
-        <p className="text-slate-400 mb-12">简单直观的命令，强大的自动化能力。</p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {examples.map((ex, i) => (
-            <div key={i} className="bg-slate-900 border border-slate-800 rounded-lg overflow-hidden">
-              <div className="px-4 py-3 border-b border-slate-800 flex items-center gap-2">
-                <div className="flex gap-1.5">
-                  <span className="w-3 h-3 rounded-full bg-slate-700"></span>
-                  <span className="w-3 h-3 rounded-full bg-slate-700"></span>
-                  <span className="w-3 h-3 rounded-full bg-slate-700"></span>
-                </div>
-                <span className="text-slate-300 text-xs ml-2">{ex.title}</span>
-              </div>
-              <div className="p-4 font-mono text-sm space-y-1.5">
-                {ex.lines.map((line, j) => (
-                  <div key={j} className="flex gap-2">
-                    {line.prompt
-                      ? <span className="text-rose-500 shrink-0">$</span>
-                      : <span className="w-3 shrink-0"></span>
-                    }
-                    <span className={
-                      line.prompt
-                        ? 'text-white'
-                        : (line as { highlight?: boolean }).highlight
-                          ? 'text-rose-400'
-                          : 'text-slate-300'
-                    }>
-                      {line.text}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
+  const [active, setActive] = useState(0)
+  const item = commands[active]
+  return <section id="commands" className="manual site-inner"><h2>六个页面操作</h2>
+    <div className="command-grid"><div className="command-list" aria-label="选择命令示例">
+      {commands.map(([name, label], i) => <button key={name} type="button" aria-pressed={i === active} onClick={() => setActive(i)}><code>{name}</code><span>{label}</span></button>)}
+    </div><div className="command-detail" aria-live="polite"><h3>{item[1]}</h3><code>$ {item[2]}</code><p>{item[3]}</p></div></div>
+  </section>
 }

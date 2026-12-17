@@ -38,27 +38,27 @@ export default function BlogIndexPage() {
   const posts = getAllBlogPosts()
 
   return (
-    <div className="bg-slate-950 min-h-screen">
+    <div className="bg-[var(--bg)] min-h-screen">
       <Navbar />
       <main className="px-6 pt-28 pb-16">
         <div className="max-w-6xl mx-auto">
-        <h1 className="text-3xl font-bold text-white mb-3">页面操作指南</h1>
-        <p className="text-slate-400 mb-10">从当前页面树出发，按可见节点完成操作。</p>
+        <h1 className="text-3xl font-bold text-[var(--ink)] mb-3">页面操作指南</h1>
+        <p className="text-[var(--muted)] mb-10">从当前页面树出发，按可见节点完成操作。</p>
 
         {posts.length === 0 ? (
-          <p className="text-slate-300">暂无文章。</p>
+          <p className="text-[var(--muted)]">暂无文章。</p>
         ) : (
           <ul className="space-y-4">
             {posts.map((post) => (
               <li key={post.slug}>
                 <Link
                   href={`/blog/${post.slug}`}
-                  className="block rounded-lg border border-slate-800 p-5 transition-colors hover:border-slate-700"
+                  className="block rounded-lg border border-[var(--line)] p-5 transition-colors hover:border-[var(--red)]"
                 >
-                  {post.date ? <time dateTime={post.date} className="text-xs text-slate-300">{post.date}</time> : null}
-                  <h2 className="mt-2 text-xl font-semibold text-white">{post.title}</h2>
+                  {post.date ? <time dateTime={post.date} className="text-xs text-[var(--muted)]">{post.date}</time> : null}
+                  <h2 className="mt-2 text-xl font-semibold text-[var(--ink)]">{post.title}</h2>
                   {post.description ? (
-                    <p className="mt-2 text-sm leading-relaxed text-slate-400">{post.description}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{post.description}</p>
                   ) : null}
                 </Link>
               </li>

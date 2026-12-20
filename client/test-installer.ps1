@@ -6,16 +6,17 @@ $links = 'DesktopDirectory','Programs' | ForEach-Object {
     Join-Path ([Environment]::GetFolderPath($_)) 'XHS CLI.lnk'
 }
 if ((Test-Path $key) -or ((Test-Path $links) -contains $true)) { throw 'Expected a clean runner' }
-$shell = New-Object -ComObject WScript.Shell
+$shell = New-Object -ComObject Shell.Application
 $setup = Resolve-Path '.client-build\XhsCLI-win-x64.exe'
 # NSIS requires /D to be the last argument, without quotes.
 $install = Start-Process $setup -ArgumentList "/S /D=$root" -Wait -PassThru -WindowStyle Hidden
 if ($install.ExitCode) { throw "Installer failed: $($install.ExitCode)" }
 if ((Get-ItemPropertyValue $key InstallLocation) -ne $root) { throw 'Wrong install location' }
 foreach ($link in $links) {
-    if (!(Test-Path $link) -or $shell.CreateShortcut($link).TargetPath -ne "$root\XhsCLI.exe") {
-        throw "Invalid shortcut: $link"
-    }
+    if (!(Test-Path -LiteralPath $link)) { throw "Missing shortcut: $link" }
+    # WScript.Shell converts targets through the system ANSI code page.
+    $target = $shell.NameSpace((Split-Path $link)).ParseName((Split-Path $link -Leaf)).GetLink.Path
+    if ($target -ne "$root\XhsCLI.exe") { throw "Invalid shortcut: $link -> $target, expected $root\XhsCLI.exe" }
 }
 function Get-IconHash([string] $file, [int] $size) {
     $icon = [System.Drawing.Icon]::ExtractIcon($file, 0, $size)

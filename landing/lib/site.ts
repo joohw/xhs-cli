@@ -20,3 +20,15 @@ export const RELEASE_URL = `${GITHUB_URL}/releases/latest`
 export const AUTHOR_NAME = 'Joo'
 export const AUTHOR_URL = 'https://github.com/joohw'
 export const SOCIAL_IMAGE_URL = `${SITE_URL}/opengraph-image`
+
+const skillPath = '/skill'
+const markdownFlag = 'format-md'
+export const SKILL_URL = SITE_URL + skillPath
+export const SKILL_MARKDOWN_URL = `${SKILL_URL}?${markdownFlag}`
+export const SKILL_FILE = '/skills/xhs-cli/SKILL.md'
+
+export function resolveSkillAsset(url: URL) {
+  if (url.pathname === skillPath && url.searchParams.has(markdownFlag)) {
+    return new URL(SKILL_FILE, url)
+  }
+}

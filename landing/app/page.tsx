@@ -4,7 +4,6 @@ import PostList from '@/components/PostList'
 import { getAllBlogPosts } from '@/lib/blog'
 import Navbar from '@/components/Navbar'
 import Hero from '@/components/Hero'
-import Demo from '@/components/Demo'
 import FAQ from '@/components/FAQ'
 import Footer from '@/components/Footer'
 import StructuredData from '@/components/StructuredData'
@@ -83,7 +82,6 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
-        <Demo />
         <FAQ />
         <section className="site-inner latest" aria-labelledby="latest-title">
           <div className="latest-heading">

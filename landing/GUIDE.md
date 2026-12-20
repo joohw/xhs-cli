@@ -48,12 +48,11 @@ npm start
 - Agent 集成
 - 高度可定制
 
-### 4. 使用示例 (Examples)
-4 个实际场景：
-- 登录账号
-- 获取账户数据
-- 查看已发布笔记
-- 发布新笔记
+### 4. Skill 安装与使用示例
+
+打开 [Skill 页面](http://localhost:3000/skill)，点击「复制安装指令」，将指令发给能运行本机命令的 AI 助手。页面下方提供搜笔记、选关键词、看竞品、读评论、写草稿和做复盘六组示例。
+
+在 XHS CLI 客户端访问官网时，右侧的「打开小红书」会在当前标签页打开小红书。内置扩展仅向 `https://xhs-cli.com/*` 注入标识，`isXhsCliClient()` 用它控制按钮显隐。普通浏览器和本地开发地址默认不显示该按钮。
 
 ### 5. 常见问题 (FAQ)
 6 个关键问题的可交互展开
@@ -129,7 +128,11 @@ export const metadata: Metadata = {
 
 ### Cloudflare Workers Static Assets（当前生产环境）
 
-站点使用 Next.js 静态导出，构建产物位于 `out/`。
+站点使用 Next.js 静态导出，构建产物位于 `out/`。Cloudflare Worker 在 `/skill` 上区分网页和原文请求。开发时由 `proxy.dev.ts` 使用同一条规则。
+
+- `GET /skill` 返回安装说明和示例页面。
+- `GET /skill?format-md` 直接返回 `public/skills/xhs-cli/SKILL.md` 的完整内容，类型为 `text/markdown; charset=utf-8`。
+- `npm test` 构建站点并在本地 Workers 运行时检查页面和接口。若已安装仓库根目录的依赖，并将 `CHROME_PATH` 指向 Chrome for Testing，还会加载内置扩展，验证按钮显隐及同页跳转。
 
 ```bash
 cd landing

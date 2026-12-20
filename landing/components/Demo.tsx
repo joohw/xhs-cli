@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useState } from 'react'
 
 const examples: Record<string, string[]> = {
@@ -44,9 +43,7 @@ export default function Demo() {
     <section className="site-inner home-section examples" aria-labelledby="examples-title">
       <div className="section-head">
         <h2 id="examples-title">用一句话让 AI 帮你处理小红书</h2>
-        <p>
-          先将 <Link href="/skill">xhs-cli Skill</Link> 交给能执行本机命令的 AI 助手，再复制下面任意一条指令直接开始。
-        </p>
+        <p>装好 Skill 后，选一个场景，把下面的指令复制到 AI 助手的对话中。</p>
       </div>
       <div className="prompts">
         <div className="choices" role="group" aria-label="选择使用场景">

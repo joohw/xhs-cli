@@ -7,21 +7,33 @@
 </head>
 <body>
   <main>
-    <section id="current" aria-label="当前账号"></section>
-    <button id="add" class="primary">＋ 添加账号</button>
-    <form hidden>
-      <label for="name">账号备注</label>
-      <input id="name" required maxlength="48" autocomplete="off" placeholder="例如，品牌主号">
+    <button id="add" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+      添加账号
+    </button>
+    <p role="status" id="status"></p>
+    <ul id="accounts" aria-label="账号列表"></ul>
+  </main>
+  <template id="remove">
+    <button class="remove" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 6h18M9 6V3h6v3M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 10v7m4-7v7"/>
+      </svg>
+    </button>
+  </template>
+  <dialog aria-labelledby="title" aria-describedby="description">
+    <form>
+      <h2 id="title"></h2>
+      <label id="note">账号备注
+        <input id="name" required maxlength="48" autocomplete="off" placeholder="例如，品牌主号">
+      </label>
+      <p id="description"></p>
       <div class="actions">
         <button type="button" id="cancel">取消</button>
-        <button class="primary">添加并切换</button>
+        <button id="confirm" type="submit"></button>
       </div>
     </form>
-    <p role="status" id="status"></p>
-    <h2>切换账号</h2>
-    <ul id="accounts"></ul>
-    <p id="empty" hidden>添加另一个账号后，可在这里切换。</p>
-  </main>
+  </dialog>
   <script type="module" src="panel.js"></script>
 </body>
 </html>

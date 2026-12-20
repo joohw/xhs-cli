@@ -20,7 +20,7 @@
 }
 
 .home h1 em { font-style: normal; color: var(--red); }
-.cover-copy p {
+.cover-copy p, .skill > p {
   max-width: 580px;
   margin-top: 22px;
   font-size: clamp(16px, 1.35vw, 19px);
@@ -43,7 +43,7 @@
   scroll-margin-top: 120px;
 }
 
-.download-main, .download summary, .skill-copy {
+.download-main, .download summary, .skill-action {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -69,7 +69,7 @@
 }
 
 .download summary::-webkit-details-marker { display: none; }
-.download-main:hover, .download summary:hover, .download-options[open] summary, .skill-copy:hover {
+.download-main:hover, .download summary:hover, .download-options[open] summary, .skill-action:hover {
   background: var(--primary-hover);
 }
 
@@ -121,13 +121,13 @@
   line-height: 1.8;
 }
 
-.section-head a, .faq a {
+.faq a {
   color: var(--red);
   text-decoration: underline;
   text-underline-offset: .18em;
 }
 
-.section-head a:hover, .faq a:hover { color: var(--ink); }
+.faq a:hover { color: var(--ink); }
 
 .prompts {
   border: 1px solid var(--line);
@@ -211,7 +211,7 @@
   line-height: 1.85;
 }
 
-.skill { min-width: 0; padding-block: clamp(50px, 7vw, 96px); }
+.skill { min-width: 0; padding-block: clamp(44px, 5.8vw, 80px); }
 .skill-agents {
   display: flex;
   align-items: center;
@@ -221,18 +221,20 @@
   background: white;
 }
 
-.skill-copy {
-  margin-top: 38px;
+.skill-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.skill-action {
   padding: 12px 24px;
   font-weight: 600;
 }
 
-.skill details {
-  margin-top: 40px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-}
-
+.skill details { margin-top: 20px; }
 .skill summary { cursor: pointer; color: var(--muted); }
 .skill summary:hover, .skill details a { color: var(--red); }
 .skill pre {
@@ -251,16 +253,16 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .cover-copy > *, .skill h1, .skill-copy { animation: rise .65s var(--ease) backwards; }
-  .cover-copy p, .skill-copy { animation-delay: 100ms; }
+  .cover-copy > *, .skill h1, .skill-action { animation: rise .65s var(--ease) backwards; }
+  .cover-copy p, .skill-action { animation-delay: 100ms; }
   .cover-copy .download { animation-delay: 225ms; }
   .book-scene { animation: rise 760ms var(--ease) 150ms backwards; }
   .download-options[open] > div { animation: rise .2s var(--ease); }
   .download summary svg:last-child, .faq-plus { transition: transform .22s var(--ease); }
-  .download-main, .download summary, .skill-copy, .choices button, .prompt-line button, .prompt-line {
+  .download-main, .download summary, .skill-action, .choices button, .prompt-line button, .prompt-line {
     transition: color 160ms ease, background-color 180ms ease, transform 150ms ease;
   }
-  .skill-copy:active, .prompt-line button:active { transform: translateY(1px); }
+  .skill-action:active, .prompt-line button:active { transform: translateY(1px); }
   .prompt-line:hover { background-color: #22222a; }
   .prompt-line p { animation: rise .24s var(--ease) backwards; }
   .prompt-line:nth-child(2) p { animation-delay: 35ms; }
@@ -286,5 +288,9 @@
   .prompt-line { flex-wrap: wrap; padding: 16px; gap: 10px; }
   .prompt-line p { flex: 1; min-width: 80%; }
   .skill h1 { font-size: min(8.6vw, 54px); }
-  .skill-copy { padding-inline: 18px; }
+  .skill-action { gap: 8px; padding-inline: 14px; }
+}
+
+@media (max-width: 370px) {
+  .skill-action { gap: 5px; padding-inline: 10px; font-size: 14px; }
 }

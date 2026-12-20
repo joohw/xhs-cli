@@ -5,7 +5,7 @@ keywords: Claude Code Skill, Codex Skill, xhs-cli 配置, SKILL.md, 小红书 AI
 date: 2026-12-18
 ---
 
-如果每次新开对话都要打开网页复制一遍提示词，很容易漏掉确认步骤或用错参数。**把 [SKILL.md](/skills/xhs-cli/SKILL.md) 放进助手约定的技能目录后，新会话也能直接按同一套规范调用 `xhs`。** 如果你只是临时试一次，继续用 [Skill 页面](/skill) 的「复制 Skill」粘贴进对话即可。
+打开 [Skill 页面](/skill)，点击「复制安装指令」，把指令发给 Claude Code 或 Codex。助手会下载 [SKILL.md](/skills/xhs-cli/SKILL.md) 并保存到自己的技能目录，方便新会话继续使用。只想临时试一次，可以展开「查看 Skill 原文」，手动复制全文到当前对话。
 
 ## 两种交付方式怎么选
 

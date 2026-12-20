@@ -70,8 +70,15 @@ async function activate(reg: AccountsRegistryFile, id: string, bounds: WindowBou
 
 async function handle(action: string, name: string, source: string, bounds: WindowBounds) {
   const reg = registry();
-  if (action !== 'list') {
-    if (source !== (reg.currentAccount ?? '')) throw Error('请在当前账号窗口操作');
+  if (action !== 'list' && source !== (reg.currentAccount ?? '')) throw Error('请在当前账号窗口操作');
+  if (action === 'delete') {
+    if (!name) throw Error('不能删除默认账号');
+    if (name === source) throw Error('请先切换到其他账号再删除当前账号');
+    if (!Object.hasOwn(reg.accounts, name)) throw Error('账号不存在');
+    // Only remove the registry entry. The profile may contain local drafts and logins.
+    delete reg.accounts[name];
+    saveAccountsRegistry(reg);
+  } else if (action !== 'list') {
     let id = name;
     if (action === 'add') {
       if (!name.trim() || name.length > 48 || name === 'default' || Object.values(reg.accounts).some(a => a.name === name)) throw Error('请使用唯一的账号备注（最多 48 字）');
@@ -103,7 +110,15 @@ async function handle(action: string, name: string, source: string, bounds: Wind
   const failure = join(CACHE_DIR,'switch-error');
   const message = existsSync(failure) ? readFileSync(failure,'utf8') : '';
   if (message) unlinkSync(failure);
-  return {message,current:reg.currentAccount ?? '', accounts:[{id:'',name:'default'},...Object.entries(reg.accounts).map(([id,a])=>({id,name:a.name}))]};
+  return {
+    message, current: reg.currentAccount ?? '',
+    accounts: [
+      {id: '', name: 'default', canDelete: false},
+      ...Object.entries(reg.accounts).map(([id, account]) => ({
+        id, name: account.name, canDelete: id !== reg.currentAccount,
+      })),
+    ],
+  };
 }
 const server = createServer(async (req,res) => {
   if (req.method !== 'POST' || req.url !== '/' || req.headers.origin !== origin || req.headers.authorization !== 'Bearer '+token) {res.writeHead(403).end(); return;}

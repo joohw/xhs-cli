@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "小红书账号",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "permissions": [
     "sidePanel",
     "storage",
@@ -35,6 +35,12 @@
   },
   "key": "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEArfdMFw+s3Clgblpc7wIRIkF6dr+BNAc8RdtCmDPW1mcYNDNnFT+HJ+u+Z+2J/fVC19ZCc6XKyUMEHd/6v2L4W8hIxQPgr7au+sAyOdfY6nXzPuBY0tsCgKrHXIo2WAzVU+sNtyHYdphC45hauMNB5XJmUiEoOH/X4xLI+pPo01DXZYiteePAthYHYfvoq6N16qKEcJM5HWHu6n0Q1Y2Bn7g3/8kPFXxksCj7jMnDr7sFI5Bf66OIDE9of4nbi2aqmVadE6nUYENCY+bgB2ZHM5S8cQWpj5yv1HOjUhULj8twWuaC6wxx1UOoJMxx4+CaUi1qmcNDCM9JSsFDarmFldn6ApyQTqLahcaD8CVcRs/kY3/v5kIL8b7PHhdTKiVQFbArhZz+/XJ0pR7lzrcvI/svZ1AgCRxS2etdfoLzGFh/9xoAEnpCH/p3IKjHLjCSReyuwA5DyClaDVY8sD4681g9cpupcBNw9gidiW4RIeUyUm+Z4w3Uxqy0XV3Q1XwtAgMBAAE=",
   "content_scripts": [
+    {
+      "matches": ["https://xhs-cli.com/*"],
+      "js": ["landing.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
     {
       "matches": [
         "http://*/*",

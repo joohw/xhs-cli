@@ -12,6 +12,8 @@ if (!(Test-Path $zip)) {
 if ((Get-FileHash $zip).Hash -ne '7EAC7362D6C9208BCC0ADD657AA0EA3DB41D04F053C8315FED47E0FD36503B99') { throw 'Invalid Chrome checksum' }
 tar.exe -xf $zip -C $stage
 if ($LASTEXITCODE) { throw 'Chrome extraction failed' }
+node client/set-browser-icon.mjs $stage
+if ($LASTEXITCODE) { throw 'Browser icon replacement failed' }
 $locales = "$stage\chrome-win64\locales"
 if (!(Test-Path "$locales\zh-CN.pak")) { throw 'Missing Chinese locale' }
 Get-ChildItem $locales -Filter *.pak | Where-Object Name -notmatch '^zh-CN(_(FEMININE|MASCULINE|NEUTER))?\.pak$' | Remove-Item
@@ -23,11 +25,13 @@ Copy-Item (node -p "process.execPath") "$stage\cli\node.exe"
 curl.exe -fsSL "https://raw.githubusercontent.com/nodejs/node/$(node -v)/LICENSE" -o "$stage\cli\NODE-LICENSE.txt"
 if ($LASTEXITCODE) { throw 'Node license download failed' }
 $compiler = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-& $compiler /nologo /target:exe "/out:$stage\bin\xhs.exe" client\Command.cs
+& $compiler /nologo /target:exe /win32icon:client\XhsCLI.ico "/out:$stage\bin\xhs.exe" client\Command.cs
 if ($LASTEXITCODE) { throw 'Launcher compilation failed' }
+& $compiler /nologo /target:winexe /win32icon:client\XhsCLI.ico "/out:$stage\XhsCLI.exe" client\XhsCLI.cs
+if ($LASTEXITCODE) { throw 'Desktop launcher compilation failed' }
 & $compiler /nologo /target:exe "/out:$stage\UserPath.exe" client\UserPath.cs
 if ($LASTEXITCODE) { throw 'PATH helper compilation failed' }
 & "$stage\bin\xhs.exe" help
 if ($LASTEXITCODE) { throw 'Packaged CLI smoke test failed' }
-makensis.exe /V2 "/DSTAGE=$stage" client\installer.nsi
+makensis.exe /INPUTCHARSET UTF8 /V2 "/DSTAGE=$stage" client\installer.nsi
 if ($LASTEXITCODE) { throw 'Installer compilation failed' }

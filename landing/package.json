@@ -7,6 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "wrangler dev --port 3000",
+    "test": "npm run build && node --test tests/skill.test.mjs",
     "lint": "eslint . --ext ts,tsx",
     "type-check": "tsc --noEmit",
     "deploy": "npm run build && wrangler deploy"

@@ -1,44 +1,64 @@
 :root {
   color-scheme: light dark;
-  --ink: light-dark(#202126,#f5f5f6);
-  --muted: light-dark(#676972,#b4b5be);
-  --line: light-dark(#e6e6eb,#38393e);
-  --soft: light-dark(#f6f6f8,#28292d);
-  --brand: light-dark(#d60c36,#ff5572);
-  font: 14px/1.55 system-ui, "Microsoft YaHei", sans-serif;
-  background: light-dark(#fff,#191a1e);
-  color: var(--ink);
+  --surface: light-dark(#fff, #191a1e);
+  --muted: light-dark(#666872, #b4b5be);
+  --line: light-dark(#e6e6eb, #3b3c42);
+  --soft: light-dark(#f6f6f8, #28292d);
+  --brand: light-dark(#d60c36, #ff718a);
+  --red: #dc143d;
+  font: 14px/1.5 system-ui, "Microsoft YaHei", sans-serif;
+  background: var(--surface);
+  color: light-dark(#202126, #f5f5f6);
 }
 * { box-sizing: border-box }
-body { margin: 0 }
-main { max-width: 480px; margin: auto; padding: 20px 16px }
-[hidden] { display: none !important }
-#current, li button { display: flex; align-items: center; gap: 12px; text-align: left }
-#current { padding: 16px; background: var(--soft); border-radius: 16px }
-.avatar {
-  display: grid; place-items: center; flex: none; width: 36px; height: 36px;
-  background: var(--soft); border-radius: 50%; font-weight: 600;
-}
-#current .avatar { width: 46px; height: 46px; background: #e31840; color: white; font-size: 19px }
-strong { display: block; font-size: 17px; overflow-wrap: anywhere }
-small { font-size: 12px; color: var(--muted) }
-small::before { content: ''; display: inline-block; background: #20ae78; width: 7px; height: 7px; margin-right: 6px; border-radius: 50% }
-h2, label { font-size: 13px; font-weight: 600; color: var(--muted) }
-h2 { margin: 24px 0 8px }
-ul { padding: 0; list-style: none; margin: 0 0 16px }
-li + li { border-top: 1px solid var(--line) }
-button, input { font: inherit; color: inherit; width: 100%; border: 0; border-radius: 11px; background: var(--soft); padding: 11px }
-button { cursor: pointer; font-weight: 600 }
-button:hover { filter: brightness(.94) }
-button:disabled { opacity: .55; cursor: wait }
-li button { background: transparent; padding: 12px 16px; overflow-wrap: anywhere }
-li button:hover { background: var(--soft) }
-li button:hover .avatar { background: light-dark(#e8e8ef,#393a41) }
-li button::after { content: '切换'; margin-left: auto; flex: none; font-size: 12px; color: var(--brand) }
-.primary { background: #dc143d; color: white }
-input { margin: 8px 0 12px; border: 1px solid var(--line) }
+/* Chrome extension pages otherwise apply a 75% body font. */
+body { margin: 0; font: inherit }
+main { max-width: 480px; margin: auto; padding: 16px }
+button, input { font: inherit; color: inherit }
+button { cursor: pointer; font-weight: 600; padding: 0; border: 0; background: transparent }
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px }
-.actions { display: grid; grid-template-columns: 1fr 2fr; gap: 8px }
-p { color: var(--muted); font-size: 13px }
-#add, form { margin-top: 16px }
+#add {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; min-height: 46px; font-size: 16px;
+  border-radius: 999px; border: 1px solid; color: var(--brand);
+}
+#add:hover, .remove:hover svg { color: var(--brand); background: light-dark(#fff1f4, #3d222c) }
+#accounts {
+  padding: 0; margin: 16px 0 0; list-style: none;
+  border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+}
+#accounts:empty, #status:empty { display: none }
+li { display: flex; align-items: stretch; min-height: 62px }
+li + li { border-top: 1px solid var(--line) }
+li[aria-current] {
+  align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--red); color: white; padding: 16px;
+}
+strong { font-size: 20px; line-height: 1.35; overflow-wrap: anywhere }
+small { flex: none; font-size: 13px; font-weight: 600 }
+.switch {
+  flex: 1; min-width: 0;
+  padding: 14px 16px; text-align: left; font-size: 18px; line-height: 1.4; overflow-wrap: anywhere;
+}
+.switch:hover, #cancel:hover { background: var(--soft) }
+.remove { flex: none; width: 56px; display: grid; place-items: center; color: var(--muted) }
+.remove svg { width: 40px; height: 40px; padding: 10px; border-radius: 50% }
+li button:focus-visible { outline-offset: -3px }
 #status { color: var(--brand); overflow-wrap: anywhere }
+
+dialog {
+  width: min(340px, 100% - 32px); border: 1px solid var(--line); border-radius: 18px;
+  background: var(--surface); color: inherit; padding: 20px; box-shadow: 0 10px 40px #0002;
+}
+dialog::backdrop { background: #12141b66 }
+h2 { margin: 0; font-size: 19px }
+#description { margin: 10px 0 20px; color: var(--muted); overflow-wrap: anywhere }
+label { display: block; margin-top: 14px; font-weight: 600 }
+[hidden] { display: none !important }
+input { width: 100%; margin-top: 6px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--soft); font-weight: 400 }
+.actions { display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px }
+.actions button { min-height: 42px; border-radius: 999px }
+#cancel { border: 1px solid var(--line) }
+#confirm { background: var(--red); color: white }
+#confirm:hover { background: #c30e33 }

@@ -1,6 +1,6 @@
 {
   "name": "xhs-cli",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "小红书当前页面操作与多账号会话",
   "type": "module",
   "main": "dist/cli/index.js",
@@ -53,7 +53,8 @@
     "jsdom": "^26.1.0",
     "typescript": "^5.3.3",
     "puppeteer-core": "^24.29.1",
-    "devtools-protocol": "0.0.1521046"
+    "devtools-protocol": "0.0.1521046",
+    "resedit": "3.1.1"
   },
   "private": true
 }

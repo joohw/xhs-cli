@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { CACHE_DIR } from '../config.js';
 
 const uid = createHash('sha256').update(resolve(CACHE_DIR)).digest('hex').slice(0, 24);
-export const socketPath = process.platform === 'win32' ? '\\\\.\\pipe\\xhs-accounts-v5-' + uid : join(tmpdir(), 'xhs-v5-' + uid + '.sock');
+export const socketPath = process.platform === 'win32' ? '\\\\.\\pipe\\xhs-accounts-v6-' + uid : join(tmpdir(), 'xhs-v6-' + uid + '.sock');
 export const assets = fileURLToPath(new URL('../../client/extension/', import.meta.url));
 const key = JSON.parse(readFileSync(join(assets, 'manifest.json'), 'utf8')).key;
 export const extensionId = Array.from(createHash('sha256').update(Buffer.from(key, 'base64')).digest('hex').slice(0,32),

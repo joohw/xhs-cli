@@ -10,3 +10,6 @@
 
 /twitter-image
   Content-Type: image/png
+
+/skills/xhs-cli/SKILL.md
+  Content-Type: text/markdown; charset=utf-8

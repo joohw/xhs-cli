@@ -20,8 +20,14 @@ test('account removal protects the active account, default account and browser p
   }));
   const server = fork('dist/accounts/server.js', [], { execArgv: [] });
   t.after(async () => {
-    if (server.exitCode === null && server.kill()) await once(server, 'exit');
-    removeIsolatedHome(home);
+    try {
+      const exited = once(server, 'exit', { signal: AbortSignal.timeout(5000) });
+      server.disconnect();
+      assert.deepEqual(await exited, [0, null]);
+    } finally {
+      if (server.exitCode === null) server.kill();
+      removeIsolatedHome(home);
+    }
   });
   await once(server, 'message', { signal: AbortSignal.timeout(10000) });
   const bridge = JSON.parse(readFileSync(join(cache, 'account-bridge.json'), 'utf8'));

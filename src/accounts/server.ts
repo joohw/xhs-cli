@@ -1,19 +1,21 @@
-import { randomUUID, randomBytes } from 'node:crypto';
+import { createHash, randomUUID, randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
 import { createServer as createSocket } from 'node:net';
-import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { existsSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs';
 import { connectClient } from '../browser/client.js';
 import { ACCOUNTS_ROOT, ACCOUNTS_REGISTRY_PATH, BROWSER_USER_DATA_DIR, CACHE_DIR } from '../config.js';
 import { loadAccountsRegistry, saveAccountsRegistry, type AccountsRegistryFile } from '../toolset/accountRegistry.js';
-import { browserEndpoint } from '../browser/cdp_browser.js';
-import { extensionId, socketPath } from './extension.js';
+import { browserEndpoint, spawnChrome, type LaunchOptions } from '../browser/cdp_browser.js';
+import { extensionId } from './extension.js';
 
 const token = randomBytes(32).toString('hex');
 const origin = 'chrome-extension://' + extensionId;
-const pipe = createSocket(socket => socket.end("ready"));
+const uid = createHash('sha256').update(resolve(CACHE_DIR)).digest('hex').slice(0, 24);
+const socketPath = process.platform === 'win32' ? '\\\\.\\pipe\\xhs-accounts-v7-' + uid : join(tmpdir(), 'xhs-v7-' + uid + '.sock');
+const pipe = createSocket(socket => socket.destroy());
 const switching = join(CACHE_DIR, 'switching');
-let url = '';
 let queue = Promise.resolve();
 
 function registry() {
@@ -54,7 +56,9 @@ async function activate(reg: AccountsRegistryFile, id: string, bounds: WindowBou
   const extraArgs = [`--window-position=${left},${top}`, `--window-size=${width},${height}`];
   if (state === 'maximized') extraArgs.push('--start-maximized');
   if (state === 'fullscreen') extraArgs.push('--start-fullscreen');
-  const browser = await connectClient(await browserEndpoint({userDataDir:profile(reg,id), accountId:id, extraArgs, startUrl: "https://www.xiaohongshu.com/"}));
+  const browser = await connectClient(await browserEndpoint({
+    userDataDir: profile(reg, id), accountId: id, extraArgs, startUrl: 'https://www.xiaohongshu.com/',
+  }, spawnChrome));
   try {
     await browser.send('Page.bringToFront');
     const {frameTree: {frame}} = await browser.send('Page.getFrameTree');
@@ -94,6 +98,8 @@ async function handle(action: string, name: string, source: string, bounds: Wind
     const from = profile(reg, source);
     if (profile(reg,id) === from) throw Error('已在当前账号');
     writeFileSync(switching, String(process.pid), {flag:'wx'});
+    // Keep the bridge alive between closing the old browser and launching the next one.
+    server.ref();
     try {
       await closeSource(from);
       try {
@@ -104,6 +110,7 @@ async function handle(action: string, name: string, source: string, bounds: Wind
         throw error;
       }
     } finally {
+      server.unref();
       unlinkSync(switching);
     }
   }
@@ -134,19 +141,35 @@ const server = createServer(async (req,res) => {
   } catch(e) {res.writeHead(400).end(JSON.stringify({error:e instanceof Error ? e.message : String(e)}));}
 });
 pipe.once('error', err => {
-  if ((err as NodeJS.ErrnoException).code === 'EADDRINUSE') {process.send?.('ready'); process.disconnect?.(); return;}
-  throw err;
+  const error = (err as NodeJS.ErrnoException).code === 'EADDRINUSE' ? '账号服务正在运行，请稍后重试' : err.message;
+  process.send?.({ error });
 });
 pipe.listen(socketPath, () => server.listen(0,'127.0.0.1',() => {
   const address = server.address();
   if (!address || typeof address === 'string') throw Error('账号服务地址无效');
   if (existsSync(switching)) unlinkSync(switching);
-  url = 'http://127.0.0.1:' + address.port + '/';
+  const url = 'http://127.0.0.1:' + address.port + '/';
   const config = JSON.stringify({url, token});
   writeFileSync(join(CACHE_DIR, 'account-bridge.json'), config, {mode:0o600});
   for (const dir of [BROWSER_USER_DATA_DIR, ...Object.values(registry().accounts).map(a => a.browserDataDir)]) {
     const configPath = join(dir, 'xhs-extension', 'bridge.json');
     if (existsSync(configPath)) writeFileSync(configPath, config, {mode:0o600});
   }
-  process.send?.('ready');
+  // Only the launch IPC and Chrome child should keep this process alive, never the listeners.
+  pipe.unref();
+  server.unref();
+  server.on('connection', socket => socket.unref());
+  process.once('beforeExit', () => {
+    server.close();
+    pipe.close();
+  });
+  process.once('message', async (options: LaunchOptions) => {
+    try {
+      const endpoint = await spawnChrome(options);
+      if (process.connected) process.send?.({ endpoint });
+    } catch (err) {
+      if (process.connected) process.send?.({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+  if (process.connected) process.send?.('ready');
 }));

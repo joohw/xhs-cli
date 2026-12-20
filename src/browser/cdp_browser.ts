@@ -1,8 +1,9 @@
-import { extensionId, prepareExtension } from '../accounts/extension.js';
+import { checkExtensionUpdate, extensionId, prepareExtension } from '../accounts/extension.js';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import readline from 'node:readline';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { Browser } from 'puppeteer-core';
 import { BROWSER_USER_DATA_DIR, ensureAppDataLayout } from '../config.js';
 
@@ -11,12 +12,7 @@ const CDP_WEBSOCKET_ENDPOINT_REGEX = /^DevTools listening on (ws:\/\/.*)$/;
 
 const LAUNCH_READY_MS = 30_000;
 
-let spawnedChromeChild: ChildProcess | null = null;
 let lastChromeLaunchHeadless = false;
-
-export function clearSpawnedChromeProcessRef(): void {
-  spawnedChromeChild = null;
-}
 
 export function wasLastChromeLaunchHeadless(): boolean {
   return lastChromeLaunchHeadless;
@@ -182,11 +178,36 @@ export type ConnectBrowserOptions = {
   extraArgs?: string[];
 };
 
-/**
- * spawn + CDP connect：Node 退出时只断连，不 kill 浏览器（与 boss-cli 一致）。
- * 通过账号目录下的 DevToolsActivePort 复用 Chrome 实例。
- */
-export async function browserEndpoint(options: ConnectBrowserOptions = {}): Promise<string> {
+export type LaunchOptions = ConnectBrowserOptions & {
+  executablePath: string;
+  userDataDir: string;
+  headless: boolean;
+  port: number;
+};
+
+async function startAccountService(options: LaunchOptions): Promise<string> {
+  const entry = fileURLToPath(new URL('../accounts/server.js', import.meta.url));
+  const child = spawn(process.execPath, [entry], {
+    detached: true, windowsHide: true, stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
+  });
+  try {
+    return await new Promise<string>((resolve, reject) => {
+      child.once('error', reject);
+      child.once('exit', code => reject(Error('账号服务启动失败 ' + code)));
+      child.on('message', (message: 'ready' | { endpoint: string } | { error: string }) => {
+        if (message === 'ready') child.send(options);
+        else if ('error' in message) reject(Error(message.error));
+        else resolve(message.endpoint);
+      });
+    });
+  } finally {
+    if (child.connected) child.disconnect();
+    child.unref();
+  }
+}
+
+/** 命中当前账号的 DevToolsActivePort 时直接复用，只有冷启动才需要账号服务启动浏览器。 */
+export async function browserEndpoint(options: ConnectBrowserOptions = {}, launch = startAccountService): Promise<string> {
   const executablePath =
     options.executablePath?.trim() ||
     process.env.CHROME_PATH?.trim() ||
@@ -214,12 +235,17 @@ export async function browserEndpoint(options: ConnectBrowserOptions = {}): Prom
   }
   const port = explicit && !options.accountId ? Number(explicit) : Number(savedPort);
 
-  clearSpawnedChromeProcessRef();
-
   const candidate = port ? await probeRemoteDebuggingWsEndpoint(port, 800) : undefined;
   const existingWsUrl = candidate && ((explicit && !options.accountId) || new URL(candidate).pathname === savedPath) ? candidate : undefined;
   if (existingWsUrl) return existingWsUrl;
 
+  lastChromeLaunchHeadless = headless;
+  return launch({ ...options, executablePath, userDataDir, headless, port: explicit && !options.accountId ? port : 0 });
+}
+
+/** 只在账号服务中调用，让 Chrome 子进程的生命周期决定服务何时退出。 */
+export async function spawnChrome(options: LaunchOptions): Promise<string> {
+  const { executablePath, userDataDir, headless, port } = options;
   const extension = await prepareExtension(userDataDir, options.accountId ?? '');
   // Apply preferences only before starting our own profile, while Chrome is offline.
   const profileDir = path.join(userDataDir, 'Default');
@@ -242,12 +268,11 @@ export async function browserEndpoint(options: ConnectBrowserOptions = {}): Prom
     writeFileSync(temporaryPath, JSON.stringify(prefs), { mode: 0o600 });
     renameSync(temporaryPath, preferencesPath);
   }
-  lastChromeLaunchHeadless = !!headless;
-
   const userArgs = [
     ...(process.platform === 'win32' ? ['--lang=zh-CN'] : []),
     '--load-extension=' + extension,
     '--disable-infobars',
+    '--disable-background-mode',
     '--disable-restore-session-state',
     '--disable-session-crashed-bubble',
     '--no-first-run',
@@ -262,7 +287,7 @@ export async function browserEndpoint(options: ConnectBrowserOptions = {}): Prom
   ];
 
   if (!chromeArgs.some((a) => a.startsWith('--remote-debugging-'))) {
-    chromeArgs.push(`--remote-debugging-port=${explicit && !options.accountId ? port : 0}`);
+    chromeArgs.push(`--remote-debugging-port=${port}`);
   }
 
   chromeArgs.push(options.startUrl ?? 'https://xhs-cli.com/skill');
@@ -271,8 +296,6 @@ export async function browserEndpoint(options: ConnectBrowserOptions = {}): Prom
     env: process.env,
     stdio: ['ignore', 'pipe', 'pipe'],
   });
-
-  spawnedChromeChild = proc;
 
   let wsUrl: string;
   try {
@@ -283,12 +306,11 @@ export async function browserEndpoint(options: ConnectBrowserOptions = {}): Prom
     } catch {
       /* ignore */
     }
-    clearSpawnedChromeProcessRef();
     throw e;
   }
 
   try {
-    // Keep draining Chrome logs without keeping the CLI process alive.
+    // Drain logs, but only the browser process itself should keep the service alive.
     for (const stream of [proc.stdout, proc.stderr]) {
       if (stream && 'unref' in stream && typeof stream.unref === 'function') stream.unref();
     }
@@ -298,16 +320,7 @@ export async function browserEndpoint(options: ConnectBrowserOptions = {}): Prom
     /* ignore */
   }
 
-  if (proc.exitCode === null && proc.signalCode === null) {
-    try {
-      proc.unref();
-    } catch {
-      /* ignore */
-    }
-  } else {
-    clearSpawnedChromeProcessRef();
-  }
-
+  checkExtensionUpdate();
   return wsUrl;
 }
 

@@ -1,6 +1,5 @@
-import type { ChildProcess } from 'node:child_process';
 import type { Browser, Page } from 'puppeteer-core';
-import { clearSpawnedChromeProcessRef, connectBrowser } from './cdp_browser.js';
+import { connectBrowser } from './cdp_browser.js';
 
 export type EnsureSessionOptions = {
   userDataDir: string;
@@ -190,15 +189,6 @@ export function setSessionPage(page: Page): void {
   pageRef = page;
 }
 
-function unrefBrowserChildProcess(proc: ChildProcess | null | undefined): void {
-  if (!proc) return;
-  try {
-    proc.unref();
-  } catch {
-    /* ignore */
-  }
-}
-
 /** 主动关闭浏览器（如需从无头切到有头时重启）。 */
 export async function disconnectBrowserSession(): Promise<void> {
   const b = browserRef;
@@ -212,22 +202,12 @@ export async function disconnectBrowserSession(): Promise<void> {
   browserRef = null;
   pageRef = null;
   sessionUserDataDir = null;
-  clearSpawnedChromeProcessRef();
 }
 
-/**
- * 仅断开 CDP，不关闭浏览器；并对 Chrome 子进程 unref，让 Node 立刻退出。
- * 与 boss-cli 一致：**绝不调用 browser.close()**。
- */
+/** 仅断开 CDP，浏览器由账号服务管理。 */
 export async function detachBrowserSession(): Promise<void> {
   const b = browserRef;
   if (!b) return;
-  let proc: ChildProcess | null | undefined;
-  try {
-    proc = typeof b.process === 'function' ? b.process() : undefined;
-  } catch {
-    proc = undefined;
-  }
   try {
     b.removeAllListeners('disconnected');
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -238,8 +218,6 @@ export async function detachBrowserSession(): Promise<void> {
   } catch {
     /* 仍不 close */
   }
-  unrefBrowserChildProcess(proc ?? null);
-  clearSpawnedChromeProcessRef();
   browserRef = null;
   pageRef = null;
   sessionUserDataDir = null;
